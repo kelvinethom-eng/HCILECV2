@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RumAhin - Sign Up, Login & Setup</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', 'Segoe UI', sans-serif; }
+        html, body { height: 100%; overflow-x: hidden; color: #333; }
+        
+        @keyframes fadeInPage {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- LOGO GLOBAL --- */
+        .logo-global {
+            position: absolute; top: 30px; left: 50px; font-size: 24px; font-weight: 600; color: #333; z-index: 100; display: none; align-items: center; gap: 2px;
+        }
+        .logo-global span { color: #8ab69b; font-size: 26px; }
+
+        /* --- AUTHENTICATION PAGES (SIGNUP & LOGIN) --- */
+        .auth-container {
+            display: flex; height: 100vh; width: 100vw; background-color: #fcfcfc; animation: fadeInPage 0.8s ease; overflow: hidden;
+        }
+        
+        #app-login { display: none; }
+
+        .signup-left { flex: 0 0 45%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; height: 100%; }
+        .signup-right { flex: 1; padding: 12px 12px 12px 0; display: flex; align-items: center; justify-content: center; height: 100%; }
+        
+        .logo-signup { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #2e3b32; text-align: center; }
+        .logo-signup span { color: #8ab69b; }
+        .pill-badge { background: #e8e8e8; color: #666; font-size: 11px; padding: 4px 12px; border-radius: 12px; margin-bottom: 15px; font-weight: 500; }
+        .signup-left h1 { font-size: 28px; color: #333; margin-bottom: 5px; font-weight: 600; }
+        .signup-left p.subtext { color: #777; font-size: 14px; margin-bottom: 30px; text-align: center; max-width: 300px; }
+        
+        .social-login { display: flex; gap: 15px; margin-bottom: 25px; }
+        .social-btn { width: 70px; height: 50px; border: 1px solid #ddd; background: #fff; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; transition: 0.2s; }
+        .social-btn:hover { border-color: #aaa; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .divider-container { display: flex; align-items: center; width: 100%; max-width: 300px; margin-bottom: 25px; }
+        .divider-line { flex: 1; height: 1px; background: #ddd; }
+        .divider-text { color: #aaa; font-size: 12px; padding: 0 15px; }
+        
+        .form-container { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 15px; }
+        .form-container input { width: 100%; padding: 14px 15px; border: 1px solid #ddd; border-radius: 10px; background: #f7f7f7; font-size: 14px; outline: none; transition: 0.2s; }
+        .form-container input:focus { border-color: #8ab69b; background: #fff; }
+        
+        .form-container input:not(:placeholder-shown):valid { border-color: #8ab69b; background: #f0f7f3; }
+        .form-container input:not(:placeholder-shown):invalid { border-color: #d9534f; background: #fdf3f2; }
+        
+        .btn-signup-main { width: 100%; background: #5a4f4c; color: white; border: none; padding: 15px; border-radius: 10px; font-size: 15px; cursor: pointer; transition: 0.2s; margin-top: 5px; font-weight: 600; }
+        .btn-signup-main:hover { background: #443b39; }
+
+        .btn-demo { width: 100%; background: transparent; color: #5a4f4c; border: 1.5px solid #5a4f4c; padding: 14px; border-radius: 10px; font-size: 15px; cursor: pointer; transition: 0.2s; font-weight: 600; margin-top: 5px; }
+        .btn-demo:hover { background: #f7f7f7; transform: translateY(-1px); }
+        
+        .login-link { margin-top: 25px; font-size: 13px; color: #666; display: flex; align-items: center; gap: 10px; }
+        .login-pill { background: #e0e0e0; padding: 4px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .login-pill:hover { background: #d0d0d0; color: #333; }
+
+        .image-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 12px; width: 100%; height: 100%; }
+        .grid-box { border-radius: 20px; background-image: url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80'); background-size: cover; background-attachment: fixed; background-position: center; }
+        .box-teal { background: #45a29e; background-image: none; }
+        .box-lightgreen { background: #dce5b2; background-image: none; }
+
+        /* --- MODAL POPUP STYLES --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content-profile {
+            background: #fff; width: 90%; max-width: 420px; border-radius: 20px;
+            padding: 35px 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            transform: translateY(20px); transition: transform 0.3s ease;
+            text-align: left; position: relative;
+        }
+        .modal-overlay.show .modal-content-profile { transform: translateY(0); }
+        .modal-content-profile h2 { font-size: 24px; color: #333; margin-bottom: 5px; font-weight: 700; }
+        .modal-content-profile p { font-size: 14px; color: #666; margin-bottom: 25px; line-height: 1.5; }
+        .input-group-profile { margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .input-group-profile label { font-size: 13px; font-weight: 600; color: #444; }
+        .input-group-profile input, .input-group-profile select { width: 100%; padding: 14px 15px; border: 1px solid #ddd; border-radius: 10px; background: #f7f7f7; font-size: 14px; outline: none; transition: 0.2s; color: #333; }
+
+        /* --- APP ONBOARDING --- */
+        #app-onboarding { display: none; width: 100vw; min-height: 100vh; background-color: #f1f8eb; position: relative; }
+        .step { display: none; width: 100%; min-height: 100vh; animation: fadeInPage 0.5s ease; position: relative; }
+        .step.active { display: flex; flex-direction: column; }
+        .boxed-step { justify-content: center; align-items: center; padding: 20px; background-color: #fcfcfc; }
+        .boxed-content { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 900px; text-align: center; }
+
+        /* Step 1 */
+        #step-1 { align-items: center; justify-content: center; overflow: hidden; }
+        .bg-house { position: absolute; bottom: -50px; left: 0; width: 100%; height: 80%; background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80'); background-size: cover; background-position: center bottom; z-index: 0; filter: blur(2px) opacity(0.85); mask-image: linear-gradient(to bottom, transparent 0%, black 30%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%); }
+        .step1-content { position: relative; z-index: 10; width: 100%; max-width: 650px; text-align: center; margin-top: -50px; }
+        .step1-title { font-size: 38px; font-weight: 400; color: #4a4a4a; margin-bottom: 30px; letter-spacing: -0.5px; }
+        .step1-title em { font-weight: 700; font-style: italic; }
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .option-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 40px 20px; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .option-card:hover { background: rgba(255, 255, 255, 1); transform: translateY(-2px); border-color: #8ab69b; }
+        .option-card i { font-size: 32px; color: #222; }
+        .option-card span { font-size: 16px; font-weight: 500; color: #333; }
+        .btn-long { width: 100%; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; padding: 16px; font-size: 15px; font-weight: 500; cursor: pointer; margin-bottom: 10px; transition: all 0.2s; }
+        .btn-long:hover { background: rgba(255, 255, 255, 1); border-color: #8ab69b; }
+
+        /* Step 2 */
+        .lifestyle-grid { display: flex; gap: 15px; justify-content: center; overflow-x: auto; padding-bottom: 10px; margin-top: 30px; }
+        .lifestyle-card { min-width: 150px; height: 250px; border-radius: 12px; position: relative; cursor: pointer; overflow: hidden; border: 2px solid transparent; transition: all 0.3s; background-size: cover; background-position: center; }
+        .lifestyle-card:hover { transform: scale(1.02); border-color: #8ab69b; }
+        .card-label { position: absolute; bottom: 0; width: 100%; background: rgba(255, 255, 255, 0.9); padding: 12px 5px; font-size: 13px; font-weight: 600; color: #333; }
+
+        /* Step 3 & 4 */
+        #step-3, #step-4 { justify-content: center; padding: 100px 8%; background-color: #fdfbf7; }
+        .step-header h1 { font-size: 64px; font-weight: 400; color: #4a4745; line-height: 1; letter-spacing: -1px; }
+        .step-header h2 { font-size: 38px; font-weight: 300; color: #555; letter-spacing: -0.5px; margin-bottom: 40px; }
+        .form-grid-new { display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; row-gap: 35px; }
+        .input-group-new { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+        .input-group-new label { font-size: 18px; font-weight: 400; color: #444; }
+        .goals-input-wrapper { position: relative; margin-bottom: 5px; }
+        .goals-input-wrapper input { width: 100%; padding: 16px 20px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; font-size: 15px; color: #333; outline: none; transition: 0.2s; }
+        .goals-input-wrapper input:focus { border-color: #8ab69b; box-shadow: 0 4px 15px rgba(138, 182, 155, 0.2); }
+        .autocomplete-list { position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); max-height: 180px; overflow-y: auto; z-index: 100; display: none; }
+        .autocomplete-list div { padding: 12px 20px; font-size: 14px; color: #555; cursor: pointer; border-bottom: 1px solid #f5f5f5; }
+        .autocomplete-list div:hover { background: #f0f7f3; color: #333; }
+        .tags-container { display: flex; flex-wrap: wrap; gap: 10px; min-height: 35px; }
+        .form-tag { font-size: 13px; background: #eef6ed; border: 1px solid #b5d8c6; padding: 8px 16px; border-radius: 20px; display: flex; align-items: center; gap: 8px; color: #3b5249; font-weight: 500; }
+        .form-tag span { cursor: pointer; color: #8ab69b; font-weight: bold; font-size: 16px; transition: 0.2s;}
+        .form-tag span:hover { color: #d9534f; }
+        .btn-continue-dark { background: #4a3f3a; color: white; border: none; padding: 16px 45px; font-size: 16px; border-radius: 30px; cursor: pointer; transition: 0.3s; font-weight: 600; float: right; margin-top: 30px;}
+        .btn-continue-dark:hover { background: #332b27; transform: translateY(-2px); }
+
+        /* Step 5 */
+        .listening-container { background: linear-gradient(135deg, #f0f7ed, #dcf1da); border-radius: 20px; padding: 60px 50px; text-align: left; position: relative; min-height: 450px; }
+        .btn-see-profile { position: absolute; bottom: 40px; right: 40px; background: transparent; border: 2px solid #4a3f3a; color: #4a3f3a; padding: 10px 25px; border-radius: 25px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .btn-see-profile:hover { background: #4a3f3a; color: white; }
+
+        /* Step 6 */
+        #step-6 { background: linear-gradient(180deg, #fdfbf7 0%, #eef6ed 100%); justify-content: center; align-items: center; padding: 40px 20px; }
+        .personality-header { font-size: 32px; color: #666; margin-bottom: 50px; font-weight: 300; text-align: center; }
+        .personality-header strong { color: #333; font-weight: 700; }
+        .personality-wrapper { position: relative; width: 100%; max-width: 550px; margin: 0 auto; }
+        .personality-bg-1 { position: absolute; top: 15px; left: -20px; right: 20px; bottom: -15px; background: #4a5d4e; border-radius: 24px; transform: rotate(-3deg); z-index: 1; }
+        .personality-bg-2 { position: absolute; top: 5px; left: -10px; right: 10px; bottom: -5px; background: #b5d8c6; border-radius: 24px; transform: rotate(2deg); z-index: 2; }
+        .personality-card { position: relative; background: #fdfbf7; border-radius: 24px; padding: 50px 40px; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; }
+        .personality-icon { font-size: 70px; margin-bottom: 15px; line-height: 1; background: -webkit-linear-gradient(#8ab69b, #45a29e); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .personality-title { font-family: 'Georgia', serif; font-size: 32px; color: #4a3f3a; margin-bottom: 15px; }
+        .personality-desc { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 30px; }
+        .btn-explore { background: transparent; border: 2px solid #4a3f3a; color: #4a3f3a; padding: 10px 25px; border-radius: 25px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-explore:hover { background: #4a3f3a; color: white; }
+
+        /* --- RESPONSIVE MOBILE OPTIMIZATION --- */
+        @media (max-width: 768px) {
+            .auth-container { flex-direction: column; overflow-y: auto; }
+            .signup-left { flex: 0 0 100%; width: 100%; padding: 30px 20px; }
+            .signup-right { display: none; }
+            .signup-left h1 { font-size: 24px; }
+            .step1-title { font-size: 28px; }
+            .card-grid { grid-template-columns: 1fr; }
+            .form-grid-new { grid-template-columns: 1fr !important; gap: 25px !important; }
+            .btn-continue-dark { width: 100%; float: none; }
+            #step-3, #step-4 { padding: 40px 20px; }
+            .step-header h1 { font-size: 42px; }
+            .step-header h2 { font-size: 26px; }
+            .lifestyle-grid { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-signup" class="auth-container">
+        <div class="signup-left">
+            <div class="logo-signup">rum<span>⌂</span>hin</div>
+            <div class="pill-badge">Find your best move.</div>
+            
+            <h1>Sign up account</h1>
+            <p class="subtext">Enter your personal data to create your account.</p>
+
+            <div class="social-login">
+                <div class="social-btn" onclick="loginWithSocial('Google', 'signup')"><img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google"></div>
+                <div class="social-btn" onclick="loginWithSocial('Apple', 'signup')"><img src="https://img.icons8.com/ios-filled/24/000000/mac-os.png" alt="Apple"></div>
+            </div>
+
+            <div class="divider-container">
+                <div class="divider-line"></div>
+                <div class="divider-text">or</div>
+                <div class="divider-line"></div>
+            </div>
+
+            <form class="form-container" id="signup-form" onsubmit="event.preventDefault(); openProfileSetup();">
+                <input type="tel" id="signup-phone" placeholder="Phone Number (e.g., 081234...)" required pattern="[0-9]{9,15}">
+                <input type="email" id="signup-email" placeholder="Email Address" required>
+                <input type="password" id="signup-password" placeholder="Buat Kata Sandi" required minlength="6">
+                
+                <button type="submit" class="btn-signup-main">Sign up &rarr;</button>
+                <button type="button" class="btn-demo" onclick="loginAsGuest()">Try demo</button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <span class="login-pill" onclick="switchAuthMode('login')">Log in</span>
+            </div>
+        </div>
+
+        <div class="signup-right">
+            <div class="image-grid">
+                <div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div>
+                <div class="grid-box"></div><div class="grid-box"></div><div class="grid-box box-teal"></div><div class="grid-box box-lightgreen"></div>
+                <div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div>
+                <div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-login" class="auth-container">
+        <div class="signup-left">
+            <div class="logo-signup">rum<span>⌂</span>hin</div>
+            <div class="pill-badge">Welcome back!</div>
+            
+            <h1>Log in</h1>
+            <p class="subtext">Enter your credentials to access your personalized dashboard.</p>
+
+            <div class="social-login">
+                <div class="social-btn" onclick="loginWithSocial('Google', 'login')"><img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google"></div>
+                <div class="social-btn" onclick="loginWithSocial('Apple', 'login')"><img src="https://img.icons8.com/ios-filled/24/000000/mac-os.png" alt="Apple"></div>
+            </div>
+
+            <div class="divider-container">
+                <div class="divider-line"></div>
+                <div class="divider-text">or</div>
+                <div class="divider-line"></div>
+            </div>
+
+            <form class="form-container" id="login-form" onsubmit="event.preventDefault(); processLogin();">
+                <input type="email" id="login-email" placeholder="Email Address" required>
+                <input type="password" id="login-password" placeholder="Password" required minlength="6">
+                <button type="submit" class="btn-signup-main">Log in &rarr;</button>
+            </form>
+
+            <div class="login-link">
+                Don't have an account? <span class="login-pill" onclick="switchAuthMode('signup')">Sign up</span>
+            </div>
+        </div>
+
+        <div class="signup-right">
+            <div class="image-grid">
+                <div class="grid-box" style="background-image: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=80');"></div><div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div>
+                <div class="grid-box"></div><div class="grid-box box-teal"></div><div class="grid-box"></div><div class="grid-box"></div>
+                <div class="grid-box"></div><div class="grid-box box-lightgreen"></div><div class="grid-box"></div><div class="grid-box"></div>
+                <div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div><div class="grid-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-onboarding">
+        <div class="logo-global" id="logo-global">rum<span>⌂</span>hin</div>
+
+        <div id="step-1" class="step active">
+            <div class="bg-house"></div>
+            <div class="step1-content">
+                <h1 class="step1-title"><em>What</em> brings you here today?</h1>
+                <div class="card-grid">
+                    <div class="option-card" onclick="setIntent('live'); nextStep(2)">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Find a home to live in</span>
+                    </div>
+                    <div class="option-card" onclick="setIntent('invest'); nextStep(2)">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <span>Invest in Property</span>
+                    </div>
+                </div>
+                <button class="btn-long" onclick="setIntent('both'); nextStep(2)">Both</button>
+                <button class="btn-long" onclick="setIntent('explore'); nextStep(2)">Just Exploring</button>
+            </div>
+        </div>
+
+        <div id="step-2" class="step boxed-step">
+            <div class="boxed-content">
+        <div style="text-align: left; margin-bottom: 15px;">
+            <span onclick="nextStep(1)" style="cursor: pointer; color: #777; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-arrow-left"></i> Kembali
+            </span>
+        </div>
+                <div class="logo-signup" style="text-align: left; margin-bottom: 30px;">rum<span>⌂</span>hin</div>
+                <h2 style="font-size: 28px; font-weight: 300;">What kind of life are you building?</h2>
+                <div class="lifestyle-grid">
+                    <div class="lifestyle-card" style="background-image: url('https://images.unsplash.com/photo-1444201983204-c43cbd584d93?w=300&q=80');" onclick="setLifestyle('peaceful'); nextStep(3)"><div class="card-label">Peaceful & Quiet</div></div>
+                    <div class="lifestyle-card" style="background-image: url('https://images.unsplash.com/photo-1449844908441-8829872d2607?w=300&q=80');" onclick="setLifestyle('city'); nextStep(3)"><div class="card-label">Fast-paced City Life</div></div>
+                    <div class="lifestyle-card" style="background-image: url('https://images.unsplash.com/photo-1511895426328-dc8714191300?w=300&q=80');" onclick="setLifestyle('family'); nextStep(3)"><div class="card-label">Family Oriented</div></div>
+                    <div class="lifestyle-card" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=300&q=80');" onclick="setLifestyle('luxury'); nextStep(3)"><div class="card-label">Luxurious</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-3" class="step">
+            <div style="width: 100%; max-width: 1000px; margin: 0 auto;">
+                <div class="step-header">
+                    <h1>Tell us</h1>
+                    <h2>about your daily life.</h2>
+                </div>
+                <div class="form-grid-new">
+                    <div>
+                        <div class="input-group-new">
+                            <label>Where do you go to school or study?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="school-input" placeholder="Type school/university & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'school-tags', this)">
+                                <div id="school-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="school-tags"></div>
+                        </div>
+                        <div class="input-group-new" style="margin-top: 30px;">
+                            <label>Where do you usually work from?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="work-input" placeholder="Type workplace & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'work-tags', this)">
+                                <div id="work-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="work-tags"></div>
+                        </div>
+                        <div class="input-group-new" style="margin-top: 30px;">
+                            <label>What should be close to your home?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="close-input" placeholder="Type amenity & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'close-tags', this)">
+                                <div id="close-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="close-tags"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="input-group-new">
+                            <label>How much commute feels acceptable?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="commute-input" placeholder="Type duration & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'commute-tags', this)">
+                                <div id="commute-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="commute-tags"></div>
+                        </div>
+                        <div class="input-group-new" style="margin-top: 30px;">
+                            <label>Where do you spend most weekends?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="weekend-input" placeholder="Type weekend spot & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'weekend-tags', this)">
+                                <div id="weekend-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="weekend-tags"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px; width: 100%;">
+                            <button type="button" class="btn-demo" style="width: auto; padding: 12px 25px; margin: 0;" onclick="nextStep(2)">&larr; Back</button>
+                            <button class="btn-continue-dark" style="margin: 0;" onclick="nextStep(4)">Continue &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-4" class="step">
+            <div style="width: 100%; max-width: 1000px; margin: 0 auto;">
+                <div class="step-header">
+                    <h1>Tell us</h1>
+                    <h2>about your goals.</h2>
+                </div>
+                <div class="form-grid-new">
+                    <div>
+                        <div class="input-group-new">
+                            <label>What kind of area interests you?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="area-input" placeholder="Type an area & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'area-tags', this)">
+                                <div id="area-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="area-tags"></div>
+                        </div>
+                        <div class="input-group-new" style="margin-top: 30px;">
+                            <label>Who are you targeting?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="target-input" placeholder="Type target audience & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'target-tags', this)">
+                                <div id="target-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="target-tags"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="input-group-new">
+                            <label>How important is area prestige to you?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="prestige-input" placeholder="Type importance & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'prestige-tags', this)">
+                                <div id="prestige-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="prestige-tags"></div>
+                        </div>
+                        <div class="input-group-new" style="margin-top: 30px;">
+                            <label>What are you hoping this property becomes?</label>
+                            <div class="goals-input-wrapper">
+                                <input type="text" id="purpose-input" placeholder="Type purpose & press Enter..." autocomplete="off" onkeypress="handleEnter(event, 'purpose-tags', this)">
+                                <div id="purpose-list" class="autocomplete-list"></div>
+                            </div>
+                            <div class="tags-container" id="purpose-tags"></div>
+                        </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px; width: 100%;">
+                                <button type="button" class="btn-demo" style="width: auto; padding: 12px 25px; margin: 0;" onclick="nextStep(3)">&larr; Back</button>
+                                <button class="btn-continue-dark" style="margin: 0;" onclick="submitOnboardingProfile()">Submit Profile &rarr;</button>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-5" class="step boxed-step">
+            <div class="listening-container" style="width: 100%; max-width: 900px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                <div class="logo-signup" style="font-size: 16px; margin-bottom: 30px; text-align: left;">rum<span>⌂</span>hin</div>
+                <h1 style="font-size: 54px; font-weight: 800; color: #4a3f3a; line-height: 1.05; margin-bottom: 25px; letter-spacing: -1.5px;">
+                    You answered,<br>We listened.
+                </h1>
+                <p style="font-size: 18px; color: #4a3f3a; margin-bottom: 25px;">Analyzing your lifestyle, routines, and goals.</p>
+                <ul style="list-style: none; color: #666; font-style: italic; font-size: 15px;">
+                    <li style="margin-bottom: 12px;"><span style="color: #888;">☑</span> Daily routines...</li>
+                    <li style="margin-bottom: 12px;"><span style="color: #888;">☑</span> Work patterns...</li>
+                    <li style="margin-bottom: 12px;"><span style="color: #888;">☑</span> Lifestyle preferences...</li>
+                </ul>
+                <button class="btn-see-profile" onclick="nextStep(6)">See Profile &rarr;</button>
+            </div>
+        </div>
+
+        <div id="step-6" class="step">
+            <div class="personality-header">My <strong>Living</strong> Personality</div>
+            <div class="personality-wrapper">
+                <div class="personality-bg-1"></div>
+                <div class="personality-bg-2"></div>
+                <div class="personality-card">
+                    <div class="personality-icon" id="person-icon">✺</div>
+                    <h2 class="personality-title" id="person-title">The Quiet Nest</h2>
+                    <p class="personality-desc" id="person-desc">...</p>
+                    <div style="font-size: 13px; color: #4a3f3a; font-weight: 600; margin-bottom: 35px;">
+                        Your priorities
+                        <div style="color: #666; font-weight: normal; margin-top: 5px;" id="person-priorities">
+                            Connectivity ✦ Convenience ✦ Urban Living
+                        </div>
+                    </div>
+                    <button class="btn-explore" onclick="window.location.href='homepage.html'">Explore now &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="profileSetupModal">
+        <div class="modal-content-profile">
+            <h2>Lengkapi Data Diri</h2>
+            <p>Isi data profil kamu sebelum memulai eksplorasi.</p>
+            
+            <div class="input-group-profile">
+                <label>Nama Lengkap</label>
+                <input type="text" id="setup-name" placeholder="Misal: Raya" required>
+            </div>
+            <div class="input-group-profile">
+                <label>Tanggal Lahir</label>
+                <input type="text" id="setup-dob" placeholder="Misal: 15 September 2000" required>
+            </div>
+            <div class="input-group-profile">
+                <label>Jenis Kelamin</label>
+                <select id="setup-gender" required>
+                    <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                    <option value="Pria">Pria</option>
+                    <option value="Wanita">Wanita</option>
+                </select>
+            </div>
+            
+            <button class="btn-signup-main" style="margin-top: 15px;" onclick="saveProfileAndContinue()">Simpan & Lanjutkan &rarr;</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="socialModal">
+        <div class="modal-content-profile" style="text-align: center; max-width: 360px; padding: 40px 30px; margin: 0 auto;">
+            <div id="socialIcon" style="font-size: 50px; margin-bottom: 20px;"></div>
+            <h2 id="socialTitle" style="font-size: 22px; margin-bottom: 10px; font-weight: 700; color: #333;">Menghubungkan...</h2>
+            <p id="socialText" style="font-size: 14px; color: #666; margin-bottom: 25px; line-height: 1.5;"></p>
+            
+            <div id="socialLoadingBar" style="width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 10px;">
+                <div id="socialProgress" style="width: 0%; height: 100%; background: #8ab69b; transition: width 1.5s ease-in-out;"></div>
+            </div>
+            
+            <button id="socialBtn" class="btn-signup-main" style="display: none; margin-top: 15px;" onclick="closeSocialModal()">Lanjutkan &rarr;</button>
+        </div>
+    </div>
+
+    <script>
+        let tempEmail = "";
+        let tempPhone = "";
+        let tempPassword = "";
+        
+        // Dynamic Onboarding Selections State
+        let onboardingIntent = 'live';
+        let onboardingLifestyle = 'peaceful';
+
+        function setIntent(val) { onboardingIntent = val; }
+        function setLifestyle(val) { onboardingLifestyle = val; }
+
+        function switchAuthMode(mode) {
+            if (mode === 'login') {
+                document.getElementById('app-signup').style.display = 'none';
+                document.getElementById('app-login').style.display = 'flex';
+            } else {
+                document.getElementById('app-login').style.display = 'none';
+                document.getElementById('app-signup').style.display = 'flex';
+            }
+        }
+
+        function openProfileSetup() {
+            tempPhone = document.getElementById('signup-phone').value;
+            tempEmail = document.getElementById('signup-email').value;
+            tempPassword = document.getElementById('signup-password').value;
+            document.getElementById('profileSetupModal').classList.add('show');
+        }
+
+        function saveProfileAndContinue() {
+            const name = document.getElementById('setup-name').value.trim();
+            const dob = document.getElementById('setup-dob').value.trim();
+            const gender = document.getElementById('setup-gender').value;
+
+            if (!name || !dob || !gender) {
+                alert("Mohon lengkapi semua data diri!");
+                return;
+            }
+
+            const newUser = {
+                id: 'usr_' + Date.now(), name: name, dob: dob, gender: gender,
+                email: tempEmail || 'raya@email.example', phone: tempPhone || '62818885096',
+                password: tempPassword || '123456', role: 'user'
+            };
+
+            localStorage.setItem('rumahin_user', JSON.stringify(newUser));
+            localStorage.setItem('is_logged_in', 'true'); 
+
+            document.getElementById('profileSetupModal').classList.remove('show');
+            startOnboarding();
+        }
+
+        function processLogin() {
+            const emailInput = document.getElementById('login-email').value;
+            const passInput = document.getElementById('login-password').value;
+            let storedUser = JSON.parse(localStorage.getItem('rumahin_user'));
+
+            if (storedUser && storedUser.email === emailInput && storedUser.password === passInput) {
+                localStorage.setItem('is_logged_in', 'true'); 
+                window.location.href = 'homepage.html';
+            } else if (!storedUser || storedUser.email !== emailInput) {
+                alert('Gagal: Akun belum terdaftar. Silakan Sign Up!');
+            } else {
+                alert('Gagal: Kata sandi salah!');
+            }
+        }
+
+        function loginAsGuest() {
+            const guestProfile = {
+                id: 'usr_guest_' + Date.now(), name: "Tamu", dob: "Belum diatur", gender: "Belum diatur",
+                email: "tamu@rumahin.app", phone: "-", password: "", role: "guest"
+            };
+            localStorage.setItem('rumahin_user', JSON.stringify(guestProfile));
+            localStorage.setItem('is_logged_in', 'true');
+            startOnboarding();
+        }
+
+        // SIMULASI SOCIAL LOGGING PROCESS SYSTEM
+        function loginWithSocial(provider, mode) {
+            const modal = document.getElementById('socialModal');
+            const iconEl = document.getElementById('socialIcon');
+            const titleEl = document.getElementById('socialTitle');
+            const textEl = document.getElementById('socialText');
+            const loadingBar = document.getElementById('socialLoadingBar');
+            const progress = document.getElementById('socialProgress');
+            const btnEl = document.getElementById('socialBtn');
+
+            loadingBar.style.display = 'block';
+            progress.style.width = '0%';
+            btnEl.style.display = 'none';
+
+            if (provider === 'Google') {
+                iconEl.innerHTML = '<img src="https://img.icons8.com/color/48/000000/google-logo.png" alt="Google">';
+                titleEl.innerText = 'Menghubungkan Google';
+                textEl.innerText = 'Mengamankan enkripsi data dengan akun Google Authentication...';
+            } else {
+                iconEl.innerHTML = '<img src="https://img.icons8.com/ios-filled/48/000000/mac-os.png" alt="Apple">';
+                titleEl.innerText = 'Menghubungkan Apple ID';
+                textEl.innerText = 'Memverifikasi kode token keamanan Apple iCloud secure login...';
+            }
+
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+            setTimeout(() => { progress.style.width = '100%'; }, 50);
+
+            setTimeout(() => {
+                loadingBar.style.display = 'none';
+                const mockId = 'usr_soc_' + Date.now();
+                const mockEmail = `user.${provider.toLowerCase()}@rumahin.app`;
+
+                const socialUser = {
+                    id: mockId, name: `Sobat ${provider}`, dob: "15 September 2000", gender: "Pria",
+                    email: mockEmail, phone: "628123456789", password: "social_account_authorized", role: 'user'
+                };
+
+                localStorage.setItem('rumahin_user', JSON.stringify(socialUser));
+                localStorage.setItem('is_logged_in', 'true'); 
+
+                if (mode === 'signup') {
+                    titleEl.innerText = 'Pendaftaran Berhasil!';
+                    textEl.innerText = `Akun terhubung otomatis dengan layanan ${provider} (${mockEmail}).`;
+                    btnEl.style.display = 'block';
+                    btnEl.onclick = function() {
+                        modal.classList.remove('show');
+                        setTimeout(() => { modal.style.display = 'none'; startOnboarding(); }, 300);
+                    };
+                } else {
+                    titleEl.innerText = 'Selamat Datang Kembali!';
+                    textEl.innerText = `Autentikasi terverifikasi. Mengalihkan Anda langsung menuju dashboard...`;
+                    setTimeout(() => { window.location.href = 'homepage.html'; }, 1500);
+                }
+            }, 2000);
+        }
+
+        function closeSocialModal() {
+            const modal = document.getElementById('socialModal');
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        function startOnboarding() {
+            document.getElementById('app-signup').style.display = 'none';
+            document.getElementById('app-login').style.display = 'none';
+            document.getElementById('app-onboarding').style.display = 'block'; 
+            document.getElementById('logo-global').style.display = 'flex'; 
+            window.scrollTo(0, 0);
+        }
+        
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById('step-' + stepNumber).classList.add('active');
+
+            const logoGlobal = document.getElementById('logo-global');
+            if (stepNumber === 2 || stepNumber === 5) {
+                logoGlobal.style.display = 'none';
+            } else {
+                logoGlobal.style.display = 'flex';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function submitOnboardingProfile() {
+            calculateLivingPersonality();
+            nextStep(5);
+        }
+
+        // ALGORITMA PENENTU KEPRIBADIAN (LIVING PERSONALITY ENGINE)
+        // ALGORITMA PENENTU KEPRIBADIAN (LIVING PERSONALITY ENGINE)
+        function calculateLivingPersonality() {
+            let icon = '🍃';
+            let title = 'The Quiet Nest';
+            let desc = 'Anda menghargai ketenangan, privasi, dan lingkungan yang asri setelah seharian beraktivitas. Rumah bagi Anda adalah sebuah tempat memulihkan energi pikiran secara penuh.';
+            let priorities = 'Privacy Space ✦ Ketenangan Lingkungan ✦ Asri & Nyaman';
+
+            if (onboardingIntent === 'invest' || onboardingLifestyle === 'luxury') {
+                icon = '💎';
+                title = 'The Strategic Investor';
+                desc = 'Fokus utama Anda tertuju pada pertumbuhan capital gain jangka panjang, tingkat yield sewa yang tinggi, serta prestise kawasan elite. Anda melihat rumah sebagai instrumen aset bernilai tinggi.';
+                priorities = 'High Rental Yield ✦ Area Prestige ✦ Capital Gain Trend';
+            } else if (onboardingLifestyle === 'city') {
+                icon = '⚡';
+                title = 'The Urban Hustler';
+                desc = 'Anda adalah pribadi super aktif dengan mobilitas padat. Rumah ideal Anda wajib terhubung dekat dengan jaringan transportasi umum, perkantoran CBD, dan pusat hiburan kota.';
+                priorities = 'Transit Oriented ✦ Efisiensi Komuter ✦ Dekat Pusat Bisnis';
+            } else if (onboardingLifestyle === 'family') {
+                icon = '🌳';
+                title = 'The Legacy Builder';
+                desc = 'Kenyamanan anggota keluarga besar, keamanan area bermain anak, serta kemudahan akses menuju fasilitas institusi pendidikan/sekolah terbaik adalah segalanya bagi masa depan Anda.';
+                priorities = 'School Proximity ✦ Lingkungan Aman ✦ Kid Friendly Space';
+            }
+
+            document.getElementById('person-icon').innerText = icon;
+            document.getElementById('person-title').innerText = title;
+            document.getElementById('person-desc').innerText = desc;
+            document.getElementById('person-priorities').innerHTML = priorities;
+
+            // KODE BARU: Simpan hasil kepribadian secara permanen ke localStorage
+            localStorage.setItem('rumahin_personality', title);
+        }
+
+        function handleEnter(event, containerId, inputElement) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                const val = inputElement.value.trim();
+                if (val !== "") {
+                    addTagToContainer(containerId, val);
+                    inputElement.value = ''; 
+                    const listId = inputElement.id.replace('-input', '-list');
+                    const listElement = document.getElementById(listId);
+                    if (listElement) listElement.style.display = 'none';
+                }
+            }
+        }
+
+        function addTagToContainer(containerId, text) {
+            const container = document.getElementById(containerId);
+            const existingTags = Array.from(container.querySelectorAll('.form-tag')).map(el => el.childNodes[0].textContent.trim());
+            if(existingTags.includes(text)) return;
+            const span = document.createElement('span');
+            span.className = 'form-tag';
+            span.innerHTML = `${text} <span onclick=\"this.parentElement.remove()\">×</span>`;
+            container.appendChild(span);
+        }
+
+        /* --- AUTOCOMPLETE AUTOFILL SYSTEM --- */
+        const autocompleteData = {
+            'school-input': ["BINUS University", "Universitas Indonesia", "Trisakti", "Tarumanagara", "PENABUR", "Yakobus"],
+            'work-input': ["Kebon Jeruk", "Sudirman", "SCBD", "Kuningan", "Kemang", "Thamrin", "Remote / WFH"],
+            'close-input': ["MRT Station", "TransJakarta", "Supermarket", "Coffee Shop", "Gym", "Hospital", "Mall"],
+            'commute-input': ["Under 15 mins", "15 - 30 mins", "30 - 45 mins", "Walkable distance"],
+            'weekend-input': ["BINUS", "Cafe", "Malls", "Home / Rest", "Parks"],
+            'area-input': ["Kecamatan Kebon Jeruk", "Jakarta Barat", "Kemang", "Kelapa Gading", "Kuningan", "BSD City", "Bintaro", "PIK"],
+            'target-input': ["Students", "Office Workers", "Families"],
+            'prestige-input': ["Very Important", "Somewhat Important", "Not Important"],
+            'purpose-input': ["Forever Home", "Property to flip", "Rental Yield", "Weekend Getaway"]
+        };
+
+        function initAutocomplete() {
+            Object.keys(autocompleteData).forEach(inputId => {
+                const inputElement = document.getElementById(inputId);
+                const listId = inputId.replace('-input', '-list');
+                const listElement = document.getElementById(listId);
+                const tagsId = inputId.replace('-input', '-tags');
+                
+                if (!inputElement || !listElement) return;
+
+                inputElement.addEventListener('input', function() {
+                    const val = this.value.toLowerCase();
+                    listElement.innerHTML = ''; 
+                    if (!val) { listElement.style.display = 'none'; return; }
+                    
+                    const matches = autocompleteData[inputId].filter(item => item.toLowerCase().includes(val));
+                    if (matches.length > 0) {
+                        matches.forEach(match => {
+                            const item = document.createElement('div');
+                            const regex = new RegExp(val, "gi");
+                            item.innerHTML = match.replace(regex, m => `<strong>${m}</strong>`);
+                            item.addEventListener('click', function() {
+                                addTagToContainer(tagsId, match);
+                                inputElement.value = ''; 
+                                listElement.style.display = 'none'; 
+                            });
+                            listElement.appendChild(item);
+                        });
+                        listElement.style.display = 'block';
+                    } else {
+                        listElement.style.display = 'none';
+                    }
+                });
+
+                document.addEventListener('click', e => {
+                    if (e.target !== inputElement && listElement) { listElement.style.display = 'none'; }
+                });
+            });
+        }
+        initAutocomplete();
+    </script>
+</body>
+</html>

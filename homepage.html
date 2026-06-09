@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RumAhin - Home</title>
+    <script src="data.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f8f9f4; color: #333; overflow-x: hidden; line-height: 1.6; min-height: 100vh; position: relative; }
+        .bg-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-wave-1 { position: absolute; top: -10%; left: 20%; width: 60%; height: 50%; background: radial-gradient(circle, #ffffff 0%, transparent 70%); opacity: 0.8; }
+        .bg-wave-2 { position: absolute; top: 40%; left: -10%; width: 120%; height: 800px; background: #e2ecd6; border-radius: 50% 50% 0 0 / 20% 40% 0 0; transform: rotate(-6deg); filter: blur(45px); opacity: 0.7; }
+        .bg-wave-3 { position: absolute; top: 55%; left: -5%; width: 110%; height: 800px; background: #d4e3c5; border-radius: 50% 50% 0 0 / 30% 20% 0 0; transform: rotate(3deg); filter: blur(60px); opacity: 0.8; }
+        
+        /* --- NAVBAR --- */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 25px 20px; max-width: 1040px; margin: 0 auto; width: 100%; position: relative; z-index: 10; }
+        .logo { font-size: 22px; font-weight: 800; color: #3b3a36; text-decoration: none; display: flex; align-items: center; gap: 4px; flex: 1; letter-spacing: -0.5px; }
+        .logo span { color: #8da47e; font-size: 24px; font-weight: 400; }
+        .nav-pill-container { background: #fbfbfb; border: 1px solid #e8e8e8; border-radius: 40px; padding: 5px; display: flex; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex: 0 0 auto; }
+        .nav-pill-container a { text-decoration: none; color: #7a7873; font-size: 14px; font-weight: 500; padding: 8px 24px; border-radius: 30px; border: 1px solid transparent; transition: 0.3s; }
+        .nav-pill-container a:hover { color: #3b3a36; }
+        .nav-pill-container a.active { background: #ffffff; color: #3b3a36; font-weight: 600; border-color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .nav-spacer { flex: 1; }
+        
+        /* --- MAIN STRUCTURE --- */
+        main { max-width: 1040px; margin: 0 auto; padding: 10px 20px 80px; position: relative; z-index: 5; }
+        .hero-section { text-align: center; margin-bottom: 70px; margin-top: 10px; }
+        .hero-icon-placeholder { width: 180px; height: 180px; margin: 0 auto 30px; background: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=300&q=80') center/cover; border-radius: 35px; box-shadow: 0 20px 40px rgba(127, 166, 141, 0.25); transform: rotate(-3deg); border: 6px solid #fff; transition: transform 0.4s ease; }
+        .hero-icon-placeholder:hover { transform: rotate(0deg) scale(1.03); }
+        .hero-section h1 { font-size: 44px; color: #3b3633; font-weight: 500; line-height: 1.15; margin-bottom: 18px; letter-spacing: -1px; }
+        .hero-section h1 em { font-family: 'Georgia', serif; font-weight: 700; font-style: italic; color: #2c2825; }
+        .hero-section p { color: #555; font-size: 16px; max-width: 580px; margin: 0 auto; font-weight: 400; line-height: 1.5; }
+        .section-title { font-size: 28px; color: #4a4542; margin-bottom: 20px; font-weight: 700; letter-spacing: -0.5px; }
+        
+        /* --- CAROUSEL & CARDS --- */
+        .top-match-wrapper { position: relative; margin-bottom: 90px; display: flex; align-items: center; }
+        .tm-carousel { display: flex; gap: 20px; width: 100%; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; }
+        .tm-carousel::-webkit-scrollbar { display: none; }
+        .arrow-btn { background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.05); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; position: absolute; z-index: 10; font-size: 16px; color: #3b3633; box-shadow: 0 8px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; backdrop-filter: blur(5px); }
+        .arrow-btn:hover { background: #fff; box-shadow: 0 12px 25px rgba(0,0,0,0.12); }
+        .arrow-left { left: -22px; }
+        .arrow-left:hover { transform: translateX(-3px); }
+        .arrow-right { right: -22px; }
+        .arrow-right:hover { transform: translateX(3px); }
+        
+        .top-match-card { flex: 0 0 100%; background: rgba(253, 251, 247, 0.7); border: 1.5px solid rgba(171, 184, 163, 0.5); border-radius: 35px; display: flex; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.04); backdrop-filter: blur(15px); transition: transform 0.3s ease; }
+        .top-match-card:hover { transform: translateY(-4px); box-shadow: 0 25px 60px rgba(0,0,0,0.07); }
+        .tm-image { width: 45%; border-radius: 25px; background-size: cover; background-position: center; min-height: 420px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .tm-content { width: 55%; padding: 25px 40px; display: flex; flex-direction: column; }
+        .tm-match-pill { border: 1.5px solid #a3a09b; border-radius: 30px; padding: 5px 20px; display: inline-flex; align-items: baseline; gap: 6px; font-size: 20px; color: #3b3633; margin-bottom: 20px; width: fit-content; }
+        .tm-match-pill strong { font-size: 28px; line-height: 1; letter-spacing: -1px; }
+        .tm-price { font-size: 22px; font-weight: 600; color: #3b3633; margin-bottom: 5px; }
+        .tm-title { font-size: 34px; font-weight: 700; color: #3b3633; margin-bottom: 8px; line-height: 1.1; letter-spacing: -0.5px; }
+        .tm-subtitle { font-size: 13px; color: #666; margin-bottom: 18px; line-height: 1.4; }
+        .tm-specs { font-size: 13px; color: #444; font-weight: 600; margin-bottom: 20px; letter-spacing: 0.5px; }
+        .tm-features { background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(171, 184, 163, 0.4); border-radius: 18px; padding: 15px 20px; list-style: none; margin-bottom: 25px; flex-grow: 1; }
+        .tm-features li { font-size: 13px; color: #444; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; font-style: italic; }
+        .tm-features li:last-child { margin-bottom: 0; }
+        .tm-features li::before { content: '✓'; font-style: normal; font-size: 12px; color: #333; border: 1px solid #7fa68d; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+        .tm-actions { display: flex; justify-content: space-between; align-items: center; }
+        
+        .bookmark-icon { font-size: 24px; cursor: pointer; color: #666; transition: 0.2s; }
+        .bookmark-icon:hover { color: #e9bc5f; transform: scale(1.1); }
+        .bookmark-icon.saved { color: #e9bc5f; }
+        .btn-dark { background: #4a3f3a; color: white; border: none; padding: 10px 30px; border-radius: 30px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 15px rgba(74, 63, 58, 0.3); }
+        .btn-dark:hover { background: #332b27; box-shadow: 0 8px 20px rgba(74, 63, 58, 0.4); transform: translateY(-2px); }
+        
+        .rec-header { margin-bottom: 25px; }
+        .rec-header h3 { font-size: 24px; font-weight: 400; color: #555; line-height: 1.3; letter-spacing: -0.5px; }
+        .rec-header h3 strong { font-weight: 700; color: #3b3633; }
+        .rec-wrapper { position: relative; display: flex; align-items: center; }
+        .rec-grid { display: flex; gap: 20px; width: 100%; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; }
+        .rec-grid::-webkit-scrollbar { display: none; }
+        
+        .rec-card { flex: 0 0 calc(33.333% - 14px); min-width: 260px; background: rgba(253, 251, 247, 0.7); border: 1px solid rgba(171, 184, 163, 0.5); border-radius: 20px; padding: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.03); display: flex; flex-direction: column; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); backdrop-filter: blur(10px); }
+        .rec-card:hover { transform: translateY(-6px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); border-color: rgba(127, 166, 141, 0.6); }
+        .rec-img { height: 160px; border-radius: 12px; background-size: cover; background-position: center; margin-bottom: 15px; }
+        .rec-price-row { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; color: #3b3633; margin-bottom: 6px; }
+        .rec-title { font-size: 14px; color: #444; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rec-subtitle { font-size: 11px; color: #888; margin-bottom: 12px; }
+        .rec-specs { font-size: 11px; font-weight: 600; color: #555; margin-bottom: 15px; }
+        .rec-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .rec-match-pill { background: transparent; border: 1.5px solid #a3a09b; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #4a3f3a; }
+        
+        /* --- FOOTER --- */
+        footer { border-top: 1px solid rgba(0,0,0,0.08); padding-top: 45px; margin-top: 70px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; font-size: 12px; color: #555; }
+        .footer-col { display: flex; flex-direction: column; gap: 8px; }
+        .footer-col strong { color: #3b3633; text-transform: uppercase; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.5px; }
+        .footer-col a { text-decoration: none; color: #666; transition: color 0.2s; }
+        .footer-col a:hover { color: #3b3633; text-decoration: underline; }
+        .copyright { width: 100%; text-align: right; margin-top: 25px; font-weight: 500; color: #888; }
+
+        /* --- POPUP MODAL STYLES --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content-custom { background: #fff; width: 90%; max-width: 360px; border-radius: 25px; padding: 35px 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); transform: translateY(20px); transition: transform 0.3s ease; text-align: center; }
+        .modal-overlay.show .modal-content-custom { transform: translateY(0); }
+        .btn-modal-save { width: 100%; padding: 12px; background: #8da47e; border: none; border-radius: 12px; font-weight: 600; color: #fff; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .btn-modal-save:hover { background: #6b8f78; transform: translateY(-1px); }
+
+        /* --- RESPONSIVE MOBILE OPTIMIZATION --- */
+        /* --- RESPONSIVE MOBILE OPTIMIZATION --- */
+@media (max-width: 768px) {
+    .top-nav { 
+        padding: 15px; 
+    }
+    .nav-spacer { 
+        display: none; 
+    }
+    .hero-section h1 { 
+        font-size: 28px; 
+    }
+    .top-match-card { 
+        flex-direction: column; 
+        padding: 12px; 
+        border-radius: 25px; 
+        scroll-snap-align: center; /* BARU: Mengunci kartu Top Match tepat di tengah layar HP */
+    }
+    .tm-image { 
+        width: 100%; 
+        min-height: 220px; 
+        border-radius: 18px; 
+    }
+    .tm-content { 
+        width: 100%; 
+        padding: 20px 10px 10px 10px; 
+    }
+    .tm-title { 
+        font-size: 22px; 
+    }
+    .rec-card { 
+        flex: 0 0 85%; /* Menampilkan efek mengintip kartu berikutnya di carousel */
+        scroll-snap-align: center; /* BARU: Mengunci kartu Rekomendasi tepat di tengah layar HP */
+    }
+    .arrow-btn { 
+        display: none; /* Sembunyikan panah di HP, gunakan swipe geser natural */
+    }
+    footer { 
+        flex-direction: column; 
+        gap: 25px; 
+    }
+
+    /* --- BARU: AKTIFKAN MAGNET SCROLL PADA CONTAINER HP --- */
+    .tm-carousel, .rec-grid {
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch; /* Menjaga kelancaran akselerasi swipe di iOS/Safari */
+    }
+}
+    </style>
+</head>
+<body>
+
+    <div class="bg-container">
+        <div class="bg-wave-1"></div>
+        <div class="bg-wave-2"></div>
+        <div class="bg-wave-3"></div>
+    </div>
+
+    <nav class="top-nav">
+        <a href="index.html" class="logo">rum<span>⌂</span>hin</a>
+        <div class="nav-pill-container">
+            <a href="homepage.html" class="active">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <main>
+        <div class="hero-section">
+            <div class="hero-icon-placeholder"></div>
+            <h1>Hi, <em id="hero-name">Raya!</em> find the place<br>you'll never want to leave.</h1>
+            <p>Discover homes that fit your lifestyle, goals, and everyday routines, all in one place.</p>
+        </div>
+
+        <h2 class="section-title">Today's top Match</h2>
+        <div class="top-match-wrapper">
+            <button class="arrow-btn arrow-left" onclick="scrollCarousel('tmCarousel', -1)">❮</button>
+            <div class="tm-carousel" id="tmCarousel"></div>
+            <button class="arrow-btn arrow-right" onclick="scrollCarousel('tmCarousel', 1)">❯</button>
+        </div>
+
+        <div class="rec-header">
+            <h3>Not sure yet?<br><strong>These are recommendation</strong> for you!</h3>
+        </div>
+        
+        <div class="rec-wrapper">
+            <button class="arrow-btn arrow-left" onclick="scrollCarousel('recCarousel', -1)" style="left: -45px;">❮</button>
+            <div class="rec-grid" id="recCarousel"></div>
+            <button class="arrow-btn arrow-right" onclick="scrollCarousel('recCarousel', 1)" style="right: -45px;">❯</button>
+        </div>
+
+        <footer>
+            <div class="footer-col" style="flex: 2;"><a href="#" onclick="showGlobalAlert('Segera Hadir', 'Halaman FAQ sedang disiapkan oleh tim developer.', 'info')" style="text-decoration: underline; margin-bottom: 15px;">Questions? Go to FAQs.</a></div>
+            <div class="footer-col"><strong>COMPANY</strong><a href="#" onclick="showGlobalAlert('Segera Hadir', 'Informasi profil perusahaan RumAhin akan segera diperbarui.', 'info')">About Us</a><a href="#" onclick="showGlobalAlert('Segera Hadir', 'Daftar kantor cabang operasional sedang dipetakan.', 'info')">Locations</a></div>
+            <div class="footer-col"><strong>PROPERTIES</strong><a href="#" onclick="showGlobalAlert('Segera Hadir', 'Halaman list properti terbaru sedang disinkronkan.', 'info')">New Listings</a><a href="#" onclick="showGlobalAlert('Segera Hadir', 'Kumpulan rumah terlaris sedang dikurasi.', 'info')">Best Sellers</a></div>
+            <div class="copyright">© 2026 rumahin</div>
+        </footer>
+    </main>
+
+    <div class="modal-overlay" id="globalAlertModal">
+        <div class="modal-content-custom">
+            <div id="globalAlertIcon" style="font-size: 55px; margin-bottom: 15px; line-height: 1;"></div>
+            <h2 id="globalAlertTitle" style="font-size: 20px; color: #333; margin-bottom: 10px; font-weight: 700;"></h2>
+            <p id="globalAlertText" style="font-size: 13.5px; color: #666; margin-bottom: 25px; line-height: 1.5;"></p>
+            <div id="globalAlertActions" style="width: 100%;">
+                <button class="btn-modal-save" onclick="closeGlobalAlert()">Oke</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ROUTE GUARD
+        if (localStorage.getItem('is_logged_in') !== 'true') { window.location.href = 'index.html'; }
+
+        // ENGINE SYSTEM POPUP GLOBAL KUSTOM
+        function showGlobalAlert(title, text, type = 'success') {
+            const modal = document.getElementById('globalAlertModal');
+            const iconEl = document.getElementById('globalAlertIcon');
+            const titleEl = document.getElementById('globalAlertTitle');
+            const textEl = document.getElementById('globalAlertText');
+            const submitBtn = modal.querySelector('.btn-modal-save');
+
+            titleEl.innerText = title;
+            textEl.innerText = text;
+
+            if (type === 'success') {
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #8da47e;"></i>';
+                submitBtn.style.background = '#8da47e';
+            } else if (type === 'info') {
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #4a3f3a;"></i>';
+                submitBtn.style.background = '#4a3f3a';
+            }
+
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('show'), 10);
+        }
+
+        function closeGlobalAlert() {
+            const modal = document.getElementById('globalAlertModal');
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Sapaan Nama
+            const user = JSON.parse(localStorage.getItem('rumahin_user'));
+            if (user && user.name) {
+                document.getElementById('hero-name').innerText = user.name.split(' ')[0] + '!';
+            }
+
+            // MENGISI DATA DARI data.js
+            const tmCarousel = document.getElementById('tmCarousel');
+            const recCarousel = document.getElementById('recCarousel');
+            let tmHtml = ''; let recHtml = '';
+            
+            // Cek bookmark yang sudah tersimpan
+            const savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+
+            propertiesData.forEach(prop => {
+                const isSaved = savedProps.some(p => p.id === prop.id);
+                const iconClass = isSaved ? 'fa-solid fa-bookmark bookmark-icon saved' : 'fa-regular fa-bookmark bookmark-icon';
+
+                // Kartu Top Match
+                const cardHtml = `
+                    <div class="top-match-card">
+                        <div class="tm-image" style="background-image: url('${prop.imgMain}')"></div>
+                        <div class="tm-content">
+                            <div class="tm-match-pill"><strong>${prop.match.split('%')[0]}%</strong> Match</div>
+                            <div class="tm-price">${prop.priceText}</div>
+                            <div class="tm-title">${prop.title}</div>
+                            <div class="tm-subtitle">${prop.subtitle}<br><span style="color:#aaa">${prop.location}</span></div>
+                            <div class="tm-specs">${prop.specs}</div>
+                            <ul class="tm-features">
+                                ${prop.features.map(f => `<li>${f}</li>`).join('')}
+                            </ul>
+                            <div class="tm-actions">
+                                <i class="${iconClass}" title="Save this match" onclick="toggleSaveDataJS(this, ${prop.id})"></i>
+                                <button class="btn-dark" onclick="window.location.href='klik.html?id=${prop.id}'">More ❯</button>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                // Kartu Rekomendasi
+                const recHtmlCard = `
+                    <div class="rec-card">
+                        <div class="rec-img" style="background-image: url('${prop.imgMain}');"></div>
+                        <div class="rec-price-row">
+                            <span>${prop.priceText}</span>
+                            <i class="${iconClass}" style="font-size:18px;" onclick="toggleSaveDataJS(this, ${prop.id})"></i>
+                        </div>
+                        <div class="rec-title">${prop.title}</div>
+                        <div class="rec-subtitle">${prop.location}</div>
+                        <div class="rec-specs">${prop.specs}</div>
+                        <div class="rec-footer">
+                            <div class="rec-match-pill">${prop.match}</div>
+                            <button class="btn-dark" style="padding: 7px 16px; font-size: 11px; box-shadow: none;" onclick="window.location.href='klik.html?id=${prop.id}'">More ❯</button>
+                        </div>
+                    </div>`;
+
+                if(prop.isTopMatch) tmHtml += cardHtml;
+                if(prop.isRec) recHtml += recHtmlCard;
+            });
+
+            tmCarousel.innerHTML = tmHtml;
+            recCarousel.innerHTML = recHtml;
+        });
+
+        function scrollCarousel(containerId, direction) {
+            const container = document.getElementById(containerId);
+            let scrollAmount = containerId === 'tmCarousel' ? container.clientWidth : container.clientWidth / 2;
+            container.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+        }
+
+        // FUNGSI BOOKMARK TERBARU DENGAN POPUP KUSTOM
+        function toggleSaveDataJS(iconElement, propId) {
+            let savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+            const index = savedProps.findIndex(p => p.id === propId);
+
+            if (index > -1) {
+                savedProps.splice(index, 1);
+                iconElement.className = 'fa-regular fa-bookmark bookmark-icon';
+                showGlobalAlert('Dihapus', 'Properti telah dihapus dari daftar simpanan Anda.', 'info');
+            } else {
+                const prop = propertiesData.find(p => p.id === propId);
+                savedProps.push({
+                    id: prop.id, title: prop.title, price: prop.priceText, location: prop.location,
+                    specs: prop.specs, match: prop.match, img: prop.imgMain, link: `klik.html?id=${prop.id}`
+                });
+                iconElement.className = 'fa-solid fa-bookmark bookmark-icon saved';
+                showGlobalAlert('Berhasil Disimpan', 'Properti impian berhasil ditambahkan ke menu profil Anda!', 'success');
+            }
+            localStorage.setItem('rumahin_saved_props', JSON.stringify(savedProps));
+        }
+    </script>
+</body>
+</html>

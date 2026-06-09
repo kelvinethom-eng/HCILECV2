@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RumAhin - Explore</title>
+    
+    <script>
+        if (localStorage.getItem('is_logged_in') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <script src="data.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        /* --- GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { 
+            background-color: #f7f9f0; 
+            color: #49423D; 
+            overflow-x: hidden; 
+            position: relative;
+        }
+
+        /* --- BACKGROUND DECORATION --- */
+        .bg-gradient {
+            position: fixed; bottom: -20%; left: -10%; width: 120%; height: 60%;
+            background: radial-gradient(ellipse at top, #e5edc8 0%, transparent 70%);
+            opacity: 0.6; z-index: -1; pointer-events: none; transform: rotate(-5deg);
+        }
+
+        /* --- NAVBAR --- */
+        .top-nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 25px 20px; max-width: 1040px; margin: 0 auto; width: 100%;
+            position: relative; z-index: 10;
+        }
+        .logo { 
+            font-size: 22px; font-weight: 800; color: #3b3a36; text-decoration: none; 
+            display: flex; align-items: center; gap: 4px; flex: 1; letter-spacing: -0.5px;
+        }
+        .logo span { color: #8da47e; font-size: 24px; font-weight: 400; }
+        
+        .nav-pill-container {
+            background: #fbfbfb; border: 1px solid #e8e8e8; border-radius: 40px; padding: 5px; 
+            display: flex; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex: 0 0 auto; 
+        }
+        .nav-pill-container a { 
+            text-decoration: none; color: #7a7873; font-size: 14px; font-weight: 500; 
+            padding: 8px 24px; border-radius: 30px; border: 1px solid transparent; transition: 0.3s; 
+        }
+        .nav-pill-container a:hover { color: #3b3a36; }
+        .nav-pill-container a.active { 
+            background: #ffffff; color: #3b3a36; font-weight: 600; 
+            border-color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .nav-spacer { flex: 1; }
+
+        /* --- HEADER & SEARCH --- */
+        .header-section { text-align: center; margin-top: 40px; padding: 0 20px; }
+        .main-logo { font-size: 80px; font-weight: 800; color: #50463E; letter-spacing: -2px; display: flex; justify-content: center; align-items: center; gap: 10px; line-height: 1; margin-bottom: 5px; }
+        .main-logo span { color: #CDE2C6; font-size: 90px; }
+        .main-logo-sub { font-size: 18px; font-weight: 600; color: #50463E; margin-bottom: 15px; display: block; }
+        .header-desc { font-size: 15px; color: #666; margin-bottom: 30px; }
+
+        /* Search Bar & Filter Toggle */
+        .search-wrapper { max-width: 750px; margin: 0 auto 10px; position: relative; }
+        .search-bar-container {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fff; border: 1px solid #ddd; border-radius: 30px;
+            padding: 10px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            z-index: 2; position: relative;
+        }
+        .search-input-group { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .search-input-group input { border: none; outline: none; font-size: 13px; width: 100%; color: #333; }
+        .btn-filter-toggle {
+            background: #f7f9f0; border: 1px solid #d4dfc8; padding: 8px 18px; 
+            border-radius: 20px; font-size: 13px; font-weight: 600; color: #50463E; 
+            cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-filter-toggle:hover { background: #e5edc8; }
+
+        /* --- MAIN CONTENT --- */
+        main { max-width: 1000px; margin: 0 auto; padding: 0 20px 80px; }
+        
+        /* --- QUICK MATCH BANNER --- */
+        .quick-match-banner {
+            background: linear-gradient(135deg, #50463E 0%, #3a322c 100%);
+            border-radius: 20px; padding: 25px 30px; margin-bottom: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            color: #fff; box-shadow: 0 10px 30px rgba(80, 70, 62, 0.2);
+            position: relative; overflow: hidden;
+        }
+        .quick-match-banner::after {
+            content: '\f21e'; font-family: 'FontAwesome'; position: absolute;
+            right: -20px; top: -30px; font-size: 150px; color: rgba(255,255,255,0.05); transform: rotate(-15deg); pointer-events: none;
+        }
+        .qm-banner-text h3 { font-size: 20px; font-weight: 700; margin-bottom: 5px; color: #CDE2C6; display: flex; align-items: center; gap: 8px;}
+        .qm-banner-text p { font-size: 14px; color: #ddd; max-width: 500px; line-height: 1.4; }
+        .btn-start-qm {
+            background: #CDE2C6; color: #50463E; border: none; padding: 12px 25px;
+            border-radius: 30px; font-size: 14px; font-weight: 700; cursor: pointer;
+            transition: 0.2s; white-space: nowrap; box-shadow: 0 5px 15px rgba(205, 226, 198, 0.3); z-index: 2;
+        }
+        .btn-start-qm:hover { background: #b5ceae; transform: translateY(-2px); }
+
+        .section-header { margin-bottom: 20px; }
+        .section-header h2 { font-size: 24px; font-weight: 400; color: #50463E; line-height: 1.2; }
+        .section-header h2 strong { font-weight: 700; }
+        .section-header p { font-size: 20px; color: #50463E; margin-bottom: 5px; }
+
+        .cards-wrapper { position: relative; margin-bottom: 60px; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .arrow-btn { position: absolute; right: -25px; top: 50%; transform: translateY(-50%); width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ccc; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* --- CARD STYLE --- */
+        .card { background: #fdfdfa; border: 1.5px solid rgba(171, 184, 163, 0.4); border-radius: 20px; padding: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.02); display: flex; flex-direction: column; position: relative; transition: 0.3s; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(0,0,0,0.05); }
+        .card-img { height: 160px; border-radius: 12px; background-size: cover; background-position: center; margin-bottom: 12px; position: relative; }
+        
+        .compare-toggle {
+            position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.9);
+            padding: 4px 10px; border-radius: 15px; font-size: 11px; font-weight: 600; color: #333;
+            display: flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .card-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .card-price { font-size: 16px; font-weight: 700; color: #50463E; }
+        .bookmark-icon { font-size: 18px; color: #666; cursor: pointer; transition: 0.2s;}
+        .bookmark-icon:hover { color: #e9bc5f; }
+        
+        .card-title { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-location { font-size: 11px; color: #888; margin-bottom: 10px; }
+        .card-specs { font-size: 11px; font-weight: 600; color: #555; margin-bottom: 15px; display: flex; gap: 10px; align-items: center; }
+        
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .match-pill { background: #EFECE1; color: #50463E; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 20px; }
+        .btn-more { background: #50463E; color: #fff; border: none; padding: 7px 18px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+        /* --- FLOATING COMPARE BAR --- */
+        .compare-bar {
+            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            border: 1px solid #ddd; border-radius: 30px; padding: 15px 30px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 20px;
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 900;
+        }
+        .compare-bar.show { bottom: 30px; }
+        .compare-info { font-size: 14px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 10px;}
+        .compare-count-badge { background: #8da47e; color: white; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 12px; }
+        .btn-compare-now { background: #50463E; color: white; border: none; padding: 10px 25px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;}
+        .btn-compare-now:hover { background: #332b27; }
+        .btn-clear { background: transparent; border: none; color: #d9534f; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+        /* --- MODAL SYSTEM --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-close {
+            position: absolute; top: 20px; right: 20px; background: #eee; width: 35px; height: 35px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-weight: bold; border: none; transition: 0.2s; z-index: 10;
+        }
+        .modal-close:hover { background: #ddd; }
+        
+        /* Modal: Compare */
+        .modal-content-compare {
+            background: #fff; width: 90%; max-width: 900px; border-radius: 25px;
+            padding: 30px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-title { font-size: 24px; font-weight: 700; color: #50463E; margin-bottom: 25px; text-align: center;}
+        .compare-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .compare-table th, .compare-table td { padding: 15px; border-bottom: 1px solid #eee; vertical-align: top; }
+        .compare-table th { width: 20%; color: #888; font-size: 13px; font-weight: 600; }
+        .compare-table td { width: 26.6%; font-size: 14px; color: #333; }
+        .comp-img { width: 100%; height: 120px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+        .comp-title { font-weight: 700; line-height: 1.3; font-size: 15px;}
+        .comp-price { color: #8da47e; font-weight: 800; font-size: 16px; margin-top: 5px; }
+
+        /* Modal: Filter */
+        .modal-content-filter {
+            background: #fff; width: 90%; max-width: 600px; border-radius: 20px;
+            display: flex; flex-direction: column; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            max-height: 85vh; overflow: hidden;
+        }
+        .filter-header { padding: 20px 25px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .filter-header h2 { font-size: 18px; font-weight: 600; color: #333; }
+        .filter-body { padding: 20px 25px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 25px; }
+        .filter-footer { padding: 15px 25px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; }
+        
+        .filter-section-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #333; }
+        .pill-group { display: flex; flex-wrap: wrap; gap: 10px; }
+        .filter-pill { padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; color: #555; background: #fff; cursor: pointer; transition: 0.2s; user-select: none; display: flex; align-items: center; gap: 8px; }
+        .filter-pill:hover { border-color: #8da47e; }
+        .filter-pill.active { background: #50463E; color: #fff; border-color: #50463E; }
+        .filter-pill.active i { color: #CDE2C6; }
+        
+        .input-row { display: flex; gap: 15px; }
+        .input-box { flex: 1; display: flex; align-items: center; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; background: #fff; }
+        .input-box span { padding: 10px 15px; background: #f7f7f7; color: #666; font-size: 13px; border-right: 1px solid #ddd; font-weight: 500;}
+        .input-box input { flex: 1; border: none; padding: 10px; outline: none; font-size: 13px; color: #333; }
+        .input-box.suffix span { border-right: none; border-left: 1px solid #ddd; }
+        .btn-filter-reset { background: transparent; border: none; color: #3b3a36; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+        .btn-filter-apply { background: #50463E; color: white; border: none; padding: 12px 30px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-filter-apply:hover { background: #332b27; }
+
+        /* Modal: Quick Match */
+        .modal-content-qm {
+            background: #fdfdfa; width: 90%; max-width: 450px; border-radius: 30px;
+            padding: 30px 20px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center; display: flex; flex-direction: column; align-items: center;
+        }
+        .qm-header h2 { font-size: 22px; color: #50463E; font-weight: 700; margin-bottom: 5px; }
+        .qm-header p { font-size: 13px; color: #666; margin-bottom: 25px; }
+        
+        .qm-stack { width: 100%; height: 380px; position: relative; perspective: 1000px; margin-bottom: 30px; }
+        .qm-card {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            background: #fff; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden; cursor: grab; transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+            border: 1px solid #eee; display: flex; flex-direction: column;
+        }
+        .qm-card:active { cursor: grabbing; }
+        .qm-card-img { width: 100%; height: 75%; background-size: cover; background-position: center; pointer-events: none;}
+        .qm-card-info { padding: 15px; text-align: left; background: #fff; pointer-events: none;}
+        .qm-card-info h4 { font-size: 16px; color: #333; margin-bottom: 3px; }
+        .qm-card-info p { font-size: 12px; color: #888; display: flex; justify-content: space-between;}
+        .qm-tag { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.6); color: white; padding: 5px 12px; border-radius: 15px; font-size: 11px; font-weight: bold; pointer-events: none;}
+
+        .qm-actions { display: flex; gap: 20px; justify-content: center; width: 100%; }
+        .btn-qm-action {
+            width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1); transition: 0.2s; background: #fff;
+        }
+        .btn-qm-pass { color: #d9534f; border: 2px solid #f9e3e2; }
+        .btn-qm-pass:hover { background: #f9e3e2; transform: scale(1.05); }
+        .btn-qm-like { color: #8da47e; border: 2px solid #e5edc8; }
+        .btn-qm-like:hover { background: #e5edc8; transform: scale(1.05); }
+
+        .swipe-left { transform: translateX(-150%) rotate(-20deg) !important; opacity: 0; }
+        .swipe-right { transform: translateX(150%) rotate(20deg) !important; opacity: 0; }
+
+        /* --- FOOTER --- */
+        footer { border-top: 1px solid #e0e0e0; padding-top: 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .footer-col { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+        .footer-col a { text-decoration: none; color: #666; }
+        .footer-col a.highlight { text-decoration: underline; font-weight: 500; color: #49423D; }
+        .footer-col strong { color: #333; margin-bottom: 5px; font-size: 11px; }
+        .copyright { width: 100%; text-align: right; margin-top: 20px; font-size: 12px; color: #888; }
+
+        /* --- RESPONSIVE MOBILE OPTIMIZATION --- */
+        @media (max-width: 768px) {
+            .main-logo { font-size: 48px; }
+            .main-logo span { font-size: 55px; }
+            .quick-match-banner { flex-direction: column; text-align: center; gap: 15px; padding: 20px; }
+            .btn-start-qm { width: 100%; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .compare-bar { width: 90%; flex-direction: column; gap: 10px; padding: 15px; border-radius: 20px; }
+            .btn-compare-now { width: 100%; }
+            footer { flex-direction: column; gap: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <nav class="top-nav">
+        <a href="homepage.html" class="logo">rum<span>⌂</span>hin</a>
+        <div class="nav-pill-container">
+            <a href="homepage.html">Home</a>
+            <a href="explore.html" class="active">Explore</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <div class="header-section">
+        <h1 class="main-logo">rum<span>⌂</span>hin</h1>
+        <span class="main-logo-sub">Find the right place, your way.</span>
+        <p class="header-desc">Explore homes by location, budget, lifestyle, and goals, all in one place.</p>
+        
+        <div class="search-wrapper">
+            <div class="search-bar-container">
+                <div class="search-input-group">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#aaa;"></i>
+                    <input type="text" id="searchInput" onkeyup="filterProperties()" placeholder="Search areas or property names...">
+                </div>
+                <button class="btn-filter-toggle" onclick="openFilterModal()">
+                    <i class="fa-solid fa-sliders"></i> Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="quick-match-banner">
+            <div class="qm-banner-text">
+                <h3>Try "Quick Match" Mode 🎮</h3>
+                <p>Not sure what you want? Swipe right on homes you love. We'll learn your visual taste and curate a better timeline for you!</p>
+            </div>
+            <button class="btn-start-qm" onclick="openQuickMatchModal()">Start Swiping ➔</button>
+        </div>
+
+        <div class="section-header">
+            <p>Find out</p>
+            <h2><strong>These Brand New, Modern</strong> Home!</h2>
+        </div>
+        <div class="cards-wrapper">
+            <div class="cards-grid" id="explore-homes-grid"></div>
+            <button class="arrow-btn">❯</button>
+        </div>
+
+        <div class="section-header">
+            <h2>Or.. <strong>you can build it yourself.</strong></h2>
+        </div>
+        <div class="cards-wrapper">
+            <div class="cards-grid" id="explore-lands-grid"></div>
+        </div>
+
+        <footer>
+            <div class="footer-col" style="flex: 2;">
+                <a href="#" class="highlight">Questions? Go to FAQs.</a>
+            </div>
+            <div class="footer-col">
+                <strong>COMPANY</strong>
+                <a href="#">About Us</a>
+                <a href="#">Locations</a>
+                <a href="#">Contact Us</a>
+            </div>
+            <div class="footer-col">
+                <strong>GAMES</strong>
+                <a href="#">New Releases</a>
+                <a href="#">Best Sellers</a>
+                <a href="#">Featured Games</a>
+            </div>
+            <div class="footer-col">
+                <strong>SUPPORT</strong>
+                <a href="#">FAQ</a>
+                <a href="#">Purchase Guide</a>
+                <a href="#">Help Center</a>
+            </div>
+            <div class="footer-col">
+                <strong>COMMUNITY</strong>
+                <a href="#">Instagram</a>
+                <a href="#">Discord</a>
+                <a href="#">TikTok</a>
+            </div>
+            <div class="copyright">
+                © 2026 rumahin
+            </div>
+        </footer>
+    </main>
+
+    <div class="compare-bar" id="compareBar">
+        <div class="compare-info">
+            <span class="compare-count-badge" id="compareCount">1</span>
+            Property Selected (Max 3)
+        </div>
+        <button class="btn-compare-now" onclick="openCompareModal()">Compare Now ⚖️</button>
+        <button class="btn-clear" onclick="clearCompare()">Clear</button>
+    </div>
+
+    <div class="modal-overlay" id="compareModal">
+        <div class="modal-content-compare">
+            <button class="modal-close" onclick="closeCompareModal()">×</button>
+            <h2 class="modal-title">Property Comparison</h2>
+            <table class="compare-table" id="compareTable"></table>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="filterModal">
+        <div class="modal-content-filter">
+            <button class="modal-close" style="top: 15px; right: 20px;" onclick="closeFilterModal()">×</button>
+            <div class="filter-header">
+                <h2>Filter</h2>
+            </div>
+            <div class="filter-body">
+                <div>
+                    <div class="filter-section-title">Urutkan</div>
+                    <div class="pill-group" id="sort-filter">
+                        <div class="filter-pill active" data-sort="rekomendasi" onclick="selectSinglePill(this)">Rekomendasi</div>
+                        <div class="filter-pill" data-sort="lowest" onclick="selectSinglePill(this)">Harga Terendah</div>
+                        <div class="filter-pill" data-sort="highest" onclick="selectSinglePill(this)">Harga Tertinggi</div>
+                        <div class="filter-pill" data-sort="rekomendasi" onclick="selectSinglePill(this)">Terbaru</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Tipe Iklan</div>
+                    <div class="pill-group">
+                        <div class="filter-pill active" onclick="selectSinglePill(this)">Dijual</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">Disewa</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Tipe Properti</div>
+                    <div class="pill-group" id="type-filter">
+                        <div class="filter-pill active" data-type="rumah" onclick="toggleMultiPill(this)"><i class="fa-solid fa-house"></i> Rumah</div>
+                        <div class="filter-pill" data-type="apartemen" onclick="toggleMultiPill(this)"><i class="fa-solid fa-building"></i> Apartemen</div>
+                        <div class="filter-pill" data-type="tanah" onclick="toggleMultiPill(this)"><i class="fa-solid fa-map"></i> Tanah</div>
+                        <div class="filter-pill" data-type="ruko" onclick="toggleMultiPill(this)"><i class="fa-solid fa-store"></i> Ruko</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Kondisi</div>
+                    <div class="pill-group">
+                        <div class="filter-pill active" onclick="selectSinglePill(this)">Apapun</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">Properti Baru</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">Properti Second</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">Furnished</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">Unfurnished</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Harga</div>
+                    <div class="input-row">
+                        <div class="input-box">
+                            <span>Rp</span>
+                            <input type="number" placeholder="Min (Mis: 100000000)">
+                        </div>
+                        <div class="input-box">
+                            <span>Rp</span>
+                            <input type="number" placeholder="Maks (Mis: 500000000)">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Luas Tanah</div>
+                    <div class="input-row">
+                        <div class="input-box suffix">
+                            <input type="number" placeholder="Min">
+                            <span>m²</span>
+                        </div>
+                        <div class="input-box suffix">
+                            <input type="number" placeholder="Maks">
+                            <span>m²</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Tipe Sertifikat</div>
+                    <div class="pill-group">
+                        <div class="filter-pill active" onclick="selectSinglePill(this)">Semua</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">SHM</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">HGB</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="filter-section-title">Kamar Tidur</div>
+                    <div class="pill-group">
+                        <div class="filter-pill" onclick="selectSinglePill(this)">1+ Kamar</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">2+ Kamar</div>
+                        <div class="filter-pill" onclick="selectSinglePill(this)">3+ Kamar</div>
+                        <div class="filter-pill active" onclick="selectSinglePill(this)">4+ Kamar</div>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-footer">
+                <button class="btn-filter-reset" onclick="resetAdvancedFilters()">Reset Filter</button>
+                <button class="btn-filter-apply" onclick="applyAdvancedFilters()">Tampilkan Hasil</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="quickMatchModal">
+        <div class="modal-content-qm">
+            <button class="modal-close" onclick="closeQuickMatchModal()">×</button>
+            <div class="qm-header">
+                <h2>Quick Match</h2>
+                <p>Geser ke kanan 💚 jika kamu suka desain ini, geser kiri ❌ jika tidak. AI kami akan mempelajarinya!</p>
+            </div>
+            <div class="qm-stack" id="qmStack"></div>
+            <div class="qm-actions">
+                <button class="btn-qm-action btn-qm-pass" onclick="triggerQMAction('left')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="btn-qm-action btn-qm-like" onclick="triggerQMAction('right')"><i class="fa-solid fa-heart"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================
+           1. FILTER MODAL LOGIC
+           ============================ */
+        function openFilterModal() { document.getElementById('filterModal').classList.add('show'); }
+        function closeFilterModal() { document.getElementById('filterModal').remove('show'); }
+        function selectSinglePill(element) {
+            let siblings = element.parentElement.children;
+            for(let i=0; i<siblings.length; i++){ siblings[i].classList.remove('active'); }
+            element.classList.add('active');
+        }
+        function toggleMultiPill(element) { element.classList.toggle('active'); }
+        
+        function resetAdvancedFilters() { 
+            document.querySelectorAll('#sort-filter .filter-pill').forEach(el => el.classList.remove('active'));
+            const defaultSort = document.querySelector('#sort-filter .filter-pill[data-sort="rekomendasi"]');
+            if (defaultSort) defaultSort.classList.add('active');
+
+            const iklanGroup = document.querySelectorAll('.filter-body > div')[1]?.querySelectorAll('.filter-pill');
+            if (iklanGroup) {
+                iklanGroup.forEach(el => el.classList.remove('active'));
+                iklanGroup[0].classList.add('active');
+            }
+
+            document.querySelectorAll('#type-filter .filter-pill').forEach(el => el.classList.remove('active'));
+            const defaultType = document.querySelector('#type-filter .filter-pill[data-type="rumah"]');
+            if (defaultType) defaultType.classList.add('active');
+
+            const kondisiGroup = document.querySelectorAll('.filter-body > div')[3]?.querySelectorAll('.filter-pill');
+            if (kondisiGroup) {
+                kondisiGroup.forEach(el => el.classList.remove('active'));
+                kondisiGroup[0].classList.add('active');
+            }
+
+            document.querySelectorAll('.filter-body input[type="number"]').forEach(input => {
+                input.value = '';
+            });
+
+            const sertifikatGroup = document.querySelectorAll('.filter-body > div')[6]?.querySelectorAll('.filter-pill');
+            if (sertifikatGroup) {
+                sertifikatGroup.forEach(el => el.classList.remove('active'));
+                sertifikatGroup[0].classList.add('active');
+            }
+
+            const kamarGroup = document.querySelectorAll('.filter-body > div')[7]?.querySelectorAll('.filter-pill');
+            if (kamarGroup) {
+                kamarGroup.forEach(el => el.classList.remove('active'));
+                kamarGroup[kamarGroup.length - 1].classList.add('active'); 
+            }
+
+            applyAdvancedFilters(); 
+        }
+
+        function applyAdvancedFilters() {
+            const sortModeElement = document.querySelector('#sort-filter .filter-pill.active');
+            const sortMode = sortModeElement ? sortModeElement.getAttribute('data-sort') : 'rekomendasi';
+            const typePills = document.querySelectorAll('#type-filter .filter-pill.active');
+            const activeTypes = Array.from(typePills).map(pill => pill.getAttribute('data-type'));
+
+            const grids = document.querySelectorAll('.cards-grid');
+            grids.forEach(grid => {
+                let cards = Array.from(grid.querySelectorAll('.card'));
+                cards.forEach(card => {
+                    const cardType = card.getAttribute('data-type');
+                    if (activeTypes.length === 0 || activeTypes.includes(cardType)) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                cards.sort((a, b) => {
+                    const priceA = parseInt(a.getAttribute('data-price'));
+                    const priceB = parseInt(b.getAttribute('data-price'));
+                    const idA = parseInt(a.getAttribute('data-id'));
+                    const idB = parseInt(b.getAttribute('data-id'));
+
+                    if (sortMode === 'lowest') return priceA - priceB;
+                    if (sortMode === 'highest') return priceB - priceA;
+                    return idA - idB; 
+                });
+                cards.forEach(card => grid.appendChild(card));
+            });
+            closeFilterModal();
+        }
+
+        /* ============================
+           2. COMPARE FEATURE LOGIC
+           ============================ */
+        let compareList = [];
+        function handleCompare(checkbox, id, title, price, specs, match, img) {
+            if (checkbox.checked) {
+                if (compareList.length >= 3) {
+                    alert('Maksimal 3 properti untuk dibandingkan.');
+                    checkbox.checked = false; return;
+                }
+                compareList.push({ id: Number(id), title, price, specs, match, img });
+            } else {
+                compareList = compareList.filter(item => item.id !== Number(id));
+            }
+            updateCompareBar();
+        }
+        function updateCompareBar() {
+            const bar = document.getElementById('compareBar');
+            const count = document.getElementById('compareCount');
+            if (compareList.length > 0) { count.innerText = compareList.length; bar.classList.add('show'); } 
+            else { bar.classList.remove('show'); }
+        }
+        function clearCompare() {
+            compareList = [];
+            document.querySelectorAll('.compare-toggle input').forEach(cb => cb.checked = false);
+            updateCompareBar();
+        }
+        function openCompareModal() {
+            if (compareList.length === 0) return;
+            const table = document.getElementById('compareTable');
+            let html = `
+                <tr>
+                    <th></th>
+                    ${compareList.map(p => `<td><img src="${p.img}" class="comp-img"><div class="comp-title">${p.title}</div><div class="comp-price">${p.price}</div></td>`).join('')}
+                </tr>
+                <tr><th>Specs / Facilities</th>${compareList.map(p => `<td>${p.specs}</td>`).join('')}</tr>
+                <tr><th>Living Personality Match</th>${compareList.map(p => `<td><span class="match-pill">${p.match}</span></td>`).join('')}</tr>
+                <tr><th>Sertifikat</th>${compareList.map(p => `<td>SHM</td>`).join('')}</tr>
+                <tr>
+                    <th>Action</th>
+                    ${compareList.map(p => `<td><button class="btn-more" style="width:100%; padding:10px;" onclick="window.location.href='klik.html?id=${p.id}'">Lihat Detail</button></td>`).join('')}
+                </tr>
+            `;
+            table.innerHTML = html;
+            document.getElementById('compareModal').classList.add('show');
+        }
+        function closeCompareModal() { document.getElementById('compareModal').classList.remove('show'); }
+
+        /* ============================
+           3. QUICK MATCH (TINDER MODE) LOGIC - FIXED POIN 3
+           ============================ */
+        let qmCards = []; 
+
+        function openQuickMatchModal() {
+            // PERBAIKAN: Mengambil sampel data dinamis asli langsung dari data.js
+            qmCards = propertiesData.map(prop => ({
+                id: prop.id,
+                tag: (prop.vibes && prop.vibes[0]) ? prop.vibes[0] : 'Premium',
+                img: prop.imgMain,
+                title: prop.title,
+                loc: prop.location
+            })).reverse(); // Di-reverse agar urutan tumpukannya tepat
+
+            document.getElementById('quickMatchModal').classList.add('show');
+            renderQMCards();
+        }
+
+        function closeQuickMatchModal() {
+            document.getElementById('quickMatchModal').classList.remove('show');
+        }
+
+        function renderQMCards() {
+            const stack = document.getElementById('qmStack');
+            stack.innerHTML = '';
+            
+            if (qmCards.length === 0) {
+                stack.innerHTML = `<div style="padding-top:100px; color:#888;">
+                    <h3>Selesai! 🎉</h3>
+                    <p>AI kami telah mempelajari selera visual Anda.</p>
+                    <p style="font-size:12.5px; margin-top:5px; color:#8da47e; font-weight:500;">Properti yang Anda beri tanda hati otomatis tersimpan ke Profil!</p>
+                    <button class="btn-more" style="margin-top:20px;" onclick="closeQuickMatchModal()">Kembali</button>
+                </div>`;
+                return;
+            }
+
+            qmCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'qm-card';
+                cardEl.id = `qm-card-${card.id}`;
+                cardEl.style.zIndex = index + 1; 
+                
+                if(index < qmCards.length - 1) {
+                    const offset = (qmCards.length - 1 - index);
+                    cardEl.style.transform = `scale(${1 - offset * 0.04}) translateY(${offset * 10}px)`;
+                }
+
+                cardEl.innerHTML = `
+                    <div class="qm-tag">${card.tag}</div>
+                    <div class="qm-card-img" style="background-image: url('${card.img}')"></div>
+                    <div class="qm-card-info">
+                        <h4>${card.title}</h4>
+                        <p><span>${card.loc}</span> <span style="color: #5a9c90; font-weight:600; cursor:pointer;" onclick="window.location.href='klik.html?id=${card.id}'">Lihat Detail &rarr;</span></p>
+                    </div>
+                `;
+                if(index === qmCards.length - 1) addDragLogic(cardEl);
+                stack.appendChild(cardEl);
+            });
+        }
+
+        function triggerQMAction(direction) {
+            if(qmCards.length === 0) return;
+            const topCardData = qmCards[qmCards.length - 1];
+            const topCardEl = document.getElementById(`qm-card-${topCardData.id}`);
+            
+            if(direction === 'right') {
+                console.log(`[AI Learning]: User LIKED style: ${topCardData.tag}`);
+                
+                // PERBAIKAN: Proses simpan otomatis ke localStorage saat di-swipe-right / like
+                let savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+                const isAlreadySaved = savedProps.some(p => Number(p.id) === Number(topCardData.id));
+
+                if (!isAlreadySaved) {
+                    const prop = propertiesData.find(p => Number(p.id) === Number(topCardData.id));
+                    if (prop) {
+                        savedProps.push({ 
+                            id: prop.id, 
+                            title: prop.title, 
+                            price: prop.priceText, 
+                            location: prop.location, 
+                            specs: prop.specs, 
+                            match: prop.match, 
+                            img: prop.imgMain, 
+                            link: `klik.html?id=${prop.id}` 
+                        });
+                        localStorage.setItem('rumahin_saved_props', JSON.stringify(savedProps));
+                        
+                        // Sinkronisasi ikon bintang/bookmark di timeline jelajah utama
+                        const mainTimelineIcon = document.querySelector(`.card[data-id="${prop.id}"] .bookmark-icon`);
+                        if (mainTimelineIcon) {
+                            mainTimelineIcon.className = 'fa-solid fa-bookmark bookmark-icon';
+                            mainTimelineIcon.style.color = '#e9bc5f';
+                        }
+                    }
+                }
+            } else {
+                console.log(`[AI Learning]: User PASSED style: ${topCardData.tag}`);
+            }
+
+            if (topCardEl) {
+                topCardEl.classList.add(direction === 'right' ? 'swipe-right' : 'swipe-left');
+            }
+            
+            setTimeout(() => {
+                qmCards.pop();
+                renderQMCards();
+            }, 300); 
+        }
+
+        function addDragLogic(card) {
+            let startX = 0, currentX = 0;
+            let isDragging = false;
+
+            const onDragStart = (e) => {
+                isDragging = true;
+                startX = e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+                card.style.transition = 'none'; 
+            };
+            const onDragMove = (e) => {
+                if (!isDragging) return;
+                currentX = (e.type.includes('mouse') ? e.pageX : e.touches[0].clientX) - startX;
+                const rotate = currentX * 0.05;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+            };
+            const onDragEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
+                if (currentX > 100) triggerQMAction('right');
+                else if (currentX < -100) triggerQMAction('left');
+                else card.style.transform = `translateX(0px) rotate(0deg)`; 
+            };
+
+            card.addEventListener('mousedown', onDragStart);
+            card.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            card.addEventListener('touchstart', onDragStart);
+            card.addEventListener('touchmove', onDragMove);
+            window.addEventListener('touchend', onDragEnd);
+        }
+
+        /* ============================
+           4. FITUR LIVE SEARCH 
+        ============================ */
+        function filterProperties() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.cards-grid .card');
+            cards.forEach(card => {
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                const location = card.querySelector('.card-location').textContent.toLowerCase();
+                if (title.includes(searchInput) || location.includes(searchInput)) {
+                    card.style.display = 'flex'; 
+                } else {
+                    card.style.display = 'none'; 
+                }
+            });
+        }
+
+        /* ============================
+           5. SAVE PROPERTY LOGIC
+        ============================ */
+        function toggleSave(iconElement) {
+            const card = iconElement.closest('.card');
+            const propId = card.getAttribute('data-id');
+            const title = card.querySelector('.card-title').innerText;
+            const price = card.querySelector('.card-price').innerText;
+            const location = card.querySelector('.card-location').innerText;
+            const specs = card.querySelector('.card-specs').innerText;
+            const match = card.querySelector('.match-pill').innerText;
+            const bgImg = card.querySelector('.card-img').style.backgroundImage;
+            const img = bgImg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+
+            let savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+            const index = savedProps.findIndex(p => String(p.id) === String(propId));
+
+            if (index > -1) {
+                savedProps.splice(index, 1);
+                iconElement.className = 'fa-regular fa-bookmark bookmark-icon';
+                iconElement.style.color = '#666';
+            } else {
+                savedProps.push({ id: Number(propId), title, price, location, specs, match, img, link: `klik.html?id=${propId}` });
+                iconElement.className = 'fa-solid fa-bookmark bookmark-icon';
+                iconElement.style.color = '#e9bc5f';
+            }
+            localStorage.setItem('rumahin_saved_props', JSON.stringify(savedProps));
+        }
+
+        /* ============================
+           6. DOM RENDER & LAST SEEN TRACKER
+           ============================ */
+        document.addEventListener('DOMContentLoaded', () => {
+            const homesGrid = document.getElementById('explore-homes-grid');
+            const landsGrid = document.getElementById('explore-lands-grid');
+            let savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+            
+            let homesHtml = '';
+            let landsHtml = '';
+
+            propertiesData.forEach(prop => {
+                const isSaved = savedProps.some(p => String(p.id) === String(prop.id));
+                const iconClass = isSaved ? 'fa-solid fa-bookmark bookmark-icon' : 'fa-regular fa-bookmark bookmark-icon';
+                const iconColor = isSaved ? 'style="color: #e9bc5f;"' : '';
+                const pillStyle = prop.id <= 2 ? 'style="background: #e5edc8; color: #4a5d4e;"' : '';
+
+                const cardTemplate = `
+                    <div class="card" data-id="${prop.id}" data-price="${prop.priceNum}" data-type="${prop.type}">
+                        <div class="card-img" style="background-image: url('${prop.imgMain}');">
+                            <label class="compare-toggle">
+                                <input type="checkbox" onchange="handleCompare(this, ${prop.id}, '${prop.title.replace(/'/g, "\\'")}', '${prop.priceText}', '${prop.specs}', '${prop.match}', '${prop.imgMain}')"> 
+                                + Compare
+                            </label>
+                        </div>
+                        <div class="card-price-row">
+                            <span class="card-price">${prop.priceText}</span>
+                            <i class="${iconClass}" ${iconColor} onclick="toggleSave(this)"></i>
+                        </div>
+                        <div class="card-title">${prop.title}</div>
+                        <div class="card-location">${prop.location}</div>
+                        <div class="card-specs">${prop.specs}</div>
+                        <div class="card-footer">
+                            <div class="match-pill" ${pillStyle}>${prop.match}</div>
+                            <button class="btn-more" onclick="window.location.href='klik.html?id=${prop.id}'">More ></button>
+                        </div>
+                    </div>`;
+
+                if (prop.type === 'tanah') landsHtml += cardTemplate;
+                else homesHtml += cardTemplate;
+            });
+
+            if(homesGrid) homesGrid.innerHTML = homesHtml;
+            if(landsGrid) landsGrid.innerHTML = landsHtml;
+        });
+
+        // Perekam Jejak Klik (Last Seen Tracker)
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-more') || e.target.closest('.btn-dark')) {
+                const card = e.target.closest('.card') || e.target.closest('.rec-card') || e.target.closest('.top-match-card');
+                if (card) {
+                    const propId = card.getAttribute('data-id');
+                    const imgEl = card.querySelector('.card-img, .rec-img, .tm-image');
+                    const img = imgEl ? imgEl.style.backgroundImage.replace(/^url\(["']?/, '').replace(/["']?\)$/, '') : '';
+                    const title = card.querySelector('.card-title, .rec-title, .tm-title').innerText;
+                    const price = card.querySelector('.card-price, .rec-price-row span:first-child, .tm-price').innerText;
+                    const locationStr = card.querySelector('.card-location, .rec-subtitle, .tm-subtitle').innerText;
+                    const location = locationStr.split('\n')[0];
+                    const specs = card.querySelector('.card-specs, .rec-specs, .tm-specs').innerText;
+                    const matchEl = card.querySelector('.match-pill, .rec-match-pill, .tm-match-pill');
+                    const match = matchEl ? matchEl.innerText.replace('Match', '').trim() : '';
+
+                    const propertyData = { 
+                        id: Number(propId), 
+                        title, 
+                        price, 
+                        location, 
+                        specs, 
+                        match, 
+                        img, 
+                        link: `klik.html?id=${propId}` 
+                    };
+
+                    let lastSeen = JSON.parse(localStorage.getItem('rumahin_last_seen')) || [];
+                    lastSeen = lastSeen.filter(p => Number(p.id) !== Number(propId));
+                    lastSeen.unshift(propertyData);
+                    if (lastSeen.length > 5) lastSeen.pop();
+
+                    localStorage.setItem('rumahin_last_seen', JSON.stringify(lastSeen));
+                }
+            }
+        });
+    </script>
+</body>
+</html>

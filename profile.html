@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rumahIn - Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        if (localStorage.getItem('is_logged_in') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #f3faed;
+            --text-dark: #3b3a36;
+            --text-light: #7a7873;
+            --card-bg: #ffffff;
+            --accent-dark: #3b3834;
+            --accent-light: #e8f0df;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-color); background-image: radial-gradient(circle at top right, #fffdf8, transparent 40%), radial-gradient(circle at bottom left, #e2f0d3, transparent 40%); color: var(--text-dark); overflow-x: hidden; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* NAVBAR */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 25px 20px; max-width: 1040px; margin: 0 auto; width: 100%; position: relative; z-index: 10; }
+        .logo { font-size: 22px; font-weight: 800; color: #3b3a36; text-decoration: none; display: flex; align-items: center; gap: 4px; flex: 1; letter-spacing: -0.5px; }
+        .logo span { color: #8da47e; font-size: 24px; font-weight: 400; }
+        .nav-pill-container { background: #fbfbfb; border: 1px solid #e8e8e8; border-radius: 40px; padding: 5px; display: flex; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex: 0 0 auto; }
+        .nav-pill-container a { text-decoration: none; color: #7a7873; font-size: 14px; font-weight: 500; padding: 8px 24px; border-radius: 30px; border: 1px solid transparent; transition: 0.3s; }
+        .nav-pill-container a:hover { color: #3b3a36; }
+        .nav-pill-container a.active { background: #ffffff; color: #3b3a36; font-weight: 600; border-color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .nav-spacer { flex: 1; }
+
+        /* HERO */
+        .hero { text-align: center; margin-top: 40px; position: relative; }
+        .hero h1 { font-size: 2.5rem; font-weight: 600; font-style: italic; margin-bottom: -15px; }
+        .mascot-main { width: 150px; height: 150px; background: #e8f0df; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 3rem; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1); position: relative; z-index: 1; }
+        .hero-badge { background: rgba(255, 255, 255, 0.85); border: 1px solid #d4dfc8; padding: 15px 40px; border-radius: 10px; display: inline-block; margin-top: -20px; position: relative; z-index: 2; backdrop-filter: blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .hero-badge p:first-child { font-size: 0.9rem; color: var(--text-light); }
+        .hero-badge p:last-child { font-size: 1.1rem; font-weight: 600; font-style: italic; }
+
+        /* PROFILE SETTINGS */
+        .profile-settings { display: grid; grid-template-columns: 320px 1fr; gap: 40px; margin-top: 60px; margin-bottom: 60px; }
+        .profile-left { display: flex; flex-direction: column; gap: 15px; }
+        .profile-card { background: var(--card-bg); border: 1px solid rgba(0,0,0,0.05); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center; display: flex; flex-direction: column; gap: 15px; }
+        .profile-avatar { width: 100%; height: 260px; border-radius: 15px; object-fit: cover; background: #f0f0f0; border: 1px solid rgba(0,0,0,0.05); }
+        .btn-outline { display: flex; align-items: center; justify-content: center; width: 100%; padding: 12px; background: var(--card-bg); border: 1px solid #dcdfd8; border-radius: 12px; color: var(--text-dark); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .btn-outline:hover { background: #f4f8ed; border-color: #8da47e; }
+        .btn-outline i { margin-right: 10px; color: #7a7873; font-size: 1.1rem; }
+        .btn-danger { color: #d9534f; border-color: #fdf3f2; background: #fdf3f2; }
+        .btn-danger:hover { background: #fadbd8; border-color: #d9534f; transform: translateY(-1px); }
+        .btn-danger i { color: #d9534f; }
+        .helper-text { font-size: 0.75rem; color: var(--text-light); line-height: 1.6; text-align: left; margin-top: 5px;}
+
+        .profile-right { background: var(--card-bg); border: 1px solid rgba(0,0,0,0.05); border-radius: 20px; padding: 40px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .settings-group { margin-bottom: 40px; }
+        .settings-group:last-child { margin-bottom: 0; }
+        .settings-group h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 25px; color: #555; }
+        .data-row { display: flex; align-items: center; margin-bottom: 20px; font-size: 0.95rem; }
+        .data-label { width: 160px; color: var(--text-light); font-weight: 500; }
+        .data-value { flex: 1; color: var(--text-dark); display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .data-action { color: #8da47e; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; margin-left: auto; background: #f4f8ed; padding: 6px 14px; border-radius: 8px; border: 1px solid #d4dfc8; }
+        .data-action:hover { color: #ffffff; background: #8da47e; border-color: #8da47e; transform: translateY(-2px); }
+        .badge-verified { background: #e8f0df; color: #4a5d4e; padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+
+        /* MODES & REC SCROLL */
+        .section-title { font-size: 1.3rem; font-weight: 500; color: var(--text-light); margin: 0;}
+        .scroll-container { position: relative; margin-bottom: 40px; }
+        .property-row { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; scroll-behavior: smooth; }
+        .property-row::-webkit-scrollbar { display: none; }
+        .property-card { min-width: 300px; background: var(--card-bg); border-radius: 15px; padding: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05); transition: 0.3s; }
+        .property-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .property-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .price { font-weight: 600; font-size: 1.1rem; }
+        .bookmark-icon { color: var(--text-light); cursor: pointer; transition: 0.2s; }
+        .bookmark-icon.saved { color: #e9bc5f; }
+        .bookmark-icon:hover { color: #e9bc5f; }
+        .title { font-size: 0.95rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .location { font-size: 0.75rem; color: var(--text-light); margin-bottom: 15px; }
+        .specs { display: flex; gap: 10px; font-size: 0.75rem; color: var(--text-dark); margin-bottom: 15px; font-weight: 500; }
+        .specs i { color: var(--text-light); }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0; }
+        .match-badge { background: #f4f8ed; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid #e0e8d8; }
+        .btn-more { background: var(--accent-dark); color: white; border: none; padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; transition: 0.2s; }
+        .btn-more:hover { background: #50463E; }
+        .scroll-btn { position: absolute; right: -15px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: 1px solid #ddd; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s; z-index: 2; }
+        .scroll-btn:hover { background: #f4f8ed; border-color: #d4dfc8; }
+
+        footer { margin-top: 60px; padding-top: 40px; border-top: 1px solid rgba(0,0,0,0.05); display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.85rem; }
+        .footer-col h4 { margin-bottom: 15px; font-weight: 600; color: #3b3a36; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 8px; color: var(--text-light); cursor: pointer; transition: 0.2s; }
+        .footer-col ul li:hover { color: #3b3a36; text-decoration: underline; }
+        .copyright { width: 100%; text-align: right; margin-top: 30px; color: var(--text-light); font-size: 0.8rem; }
+
+        /* MODAL CUSTOM UI */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content-custom { background: #fff; width: 90%; max-width: 400px; border-radius: 20px; padding: 35px 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); transform: translateY(20px); transition: transform 0.3s ease; text-align: left; }
+        .modal-overlay.show .modal-content-custom { transform: translateY(0); }
+        .modal-content-custom h2 { font-size: 20px; color: #333; margin-bottom: 20px; font-weight: 700; }
+        .input-group-modal { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .input-group-modal label { font-size: 13px; font-weight: 600; color: #666; }
+        .input-group-modal input, .input-group-modal select { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 10px; background: #f7f7f7; font-size: 14px; outline: none; transition: 0.2s; color: #333; }
+        .input-group-modal input:focus, .input-group-modal select:focus { border-color: #8da47e; background: #fff; }
+        .modal-actions { display: flex; gap: 10px; }
+        .btn-modal-cancel { flex: 1; padding: 12px; background: #fff; border: 1px solid #ddd; border-radius: 10px; font-weight: 600; color: #555; cursor: pointer; transition: 0.2s; }
+        .btn-modal-cancel:hover { background: #f7f7f7; }
+        .btn-modal-save { flex: 1; padding: 12px; background: #8da47e; border: none; border-radius: 10px; font-weight: 600; color: #fff; cursor: pointer; transition: 0.2s; }
+        .btn-modal-save:hover { background: #6b8f78; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <nav class="top-nav">
+        <a href="homepage.html" class="logo">rum<span>⌂</span>hin</a>
+        <div class="nav-pill-container">
+            <a href="homepage.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="profile.html" class="active">Profile</a>
+        </div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <header class="hero">
+        <h1 id="hero-name">Hi, Raya!</h1> 
+        <div class="mascot-main">☁️</div> 
+        <div class="hero-badge"><p>Property Finder</p><p id="hero-personality">The Quiet Nest</p></div>
+    </header>
+
+    <section class="profile-settings">
+        <div class="profile-left">
+            <div class="profile-card">
+                <img src="https://static.wikia.nocookie.net/shonen-villains/images/2/21/The_Deep.webp/revision/latest?cb=20241209104148" alt="Foto Profil" class="profile-avatar" id="profile-img-preview">
+                <input type="file" id="photo-upload" accept="image/png, image/jpeg, image/jpg" style="display: none;" onchange="updateProfilePhoto(event)">
+                <button class="btn-outline" onclick="document.getElementById('photo-upload').click();">Pilih Foto</button>
+                <p class="helper-text">Besar file: maksimum 10MB. Ekstensi file: .JPG .PNG</p>
+            </div>
+            
+            <button class="btn-outline" onclick="openEditModal('password')"><i class="fa-solid fa-key"></i> Ubah Kata Sandi</button>
+            <button class="btn-outline" onclick="showGlobalAlert('Segera Hadir', 'Fitur Keamanan PIN rumahIn sedang disiapkan oleh tim developer.', 'info')"><i class="fa-solid fa-lock"></i> PIN rumahIn</button>
+            <button class="btn-outline btn-danger" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun</button>
+        </div>
+        
+        <div class="profile-right">
+            <div class="settings-group">
+                <h3>Biodata Diri</h3>
+                <div class="data-row">
+                    <div class="data-label">Nama Lengkap</div>
+                    <div class="data-value"><span id="val-name">Raya</span> <span class="data-action" onclick="openEditModal('name')"><i class="fa-solid fa-pen"></i> Ubah</span></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Tanggal Lahir</div>
+                    <div class="data-value"><span id="val-dob">15 September 2000</span> <span class="data-action" onclick="openEditModal('dob')"><i class="fa-solid fa-pen"></i> Ubah</span></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Jenis Kelamin</div>
+                    <div class="data-value"><span id="val-gender">Pria</span> <span class="data-action" onclick="openEditModal('gender')"><i class="fa-solid fa-pen"></i> Ubah</span></div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>Info Kontak</h3>
+                <div class="data-row">
+                    <div class="data-label">Email</div>
+                    <div class="data-value"><span id="val-email">raya@email.example</span> <span class="data-action" onclick="openEditModal('email')"><i class="fa-solid fa-pen"></i> Ubah</span></div>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Nomor HP</div>
+                    <div class="data-value"><span id="val-phone">62818885096</span> <span class="badge-verified">Terverifikasi</span> <span class="data-action" onclick="openEditModal('phone')"><i class="fa-solid fa-pen"></i> Ubah</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="editDataModal">
+        <div class="modal-content-custom">
+            <h2 id="modal-title">Ubah Data</h2>
+            <div class="input-group-modal">
+                <label id="modal-label">Data Baru</label>
+                <input type="text" id="modal-input" placeholder="Ketik di sini...">
+                <select id="modal-select" style="display:none;">
+                    <option value="Pria">Pria</option>
+                    <option value="Wanita">Wanita</option>
+                </select>
+                <input type="password" id="modal-input-pass-old" placeholder="Kata Sandi Lama" style="display:none;">
+                <input type="password" id="modal-input-pass-new" placeholder="Kata Sandi Baru" style="display:none; margin-top: 10px;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeEditModal()">Batal</button>
+                <button class="btn-modal-save" onclick="saveEditData()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="globalAlertModal">
+        <div class="modal-content-custom" style="max-width: 360px; text-align: center; padding: 35px 25px; margin: 0 auto;">
+            <div id="globalAlertIcon" style="font-size: 55px; margin-bottom: 15px; line-height: 1;"></div>
+            <h2 id="globalAlertTitle" style="font-size: 20px; color: #333; margin-bottom: 10px; font-weight: 700;"></h2>
+            <p id="globalAlertText" style="font-size: 13.5px; color: #666; margin-bottom: 25px; line-height: 1.5;"></p>
+            <div id="globalAlertActions" style="display: flex; gap: 10px; justify-content: center; width: 100%;"></div>
+        </div>
+    </div>
+
+    <section>
+        <h2 style="margin-bottom: 20px; font-weight: 500;">Recommendation</h2>
+        
+        <div style="margin-bottom: 10px;">
+            <h3 class="section-title">Saved Properties</h3>
+        </div>
+        <div class="scroll-container">
+            <div class="property-row" id="row-saved"></div>
+            <button class="scroll-btn" onclick="scrollCarousel('row-saved')"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 30px; margin-bottom: 10px;">
+            <h3 class="section-title">Jadwal Kunjungan Saya 📅</h3>
+            <span style="font-size: 0.8rem; color: #d9534f; cursor: pointer; text-decoration: underline;" onclick="clearAllBookings()">Batalkan Semua</span>
+        </div>
+        <div class="scroll-container">
+            <div class="property-row" id="row-bookings"></div>
+            <button class="scroll-btn" onclick="scrollCarousel('row-bookings')"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 30px; margin-bottom: 10px;">
+            <h3 class="section-title">Last seen</h3>
+            <span style="font-size: 0.8rem; color: #d9534f; cursor: pointer; text-decoration: underline;" onclick="clearHistory()">Hapus Riwayat</span>
+        </div>
+        <div class="scroll-container">
+            <div class="property-row" id="row-history"></div>
+            <button class="scroll-btn" onclick="scrollCarousel('row-history')"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </section>
+
+    <p style="margin-top: 40px; font-size: 0.9rem; text-decoration: underline; cursor: pointer;" onclick="showGlobalAlert('Segera Hadir', 'Halaman FAQ sedang disiapkan oleh tim developer.', 'info')">Questions? Go to FAQs.</p>
+
+    <footer>
+        <div class="footer-col"><h4>COMPANY</h4><ul><li onclick="showGlobalAlert('Segera Hadir', 'Informasi profil perusahaan akan segera diperbarui.', 'info')">About Us</li><li onclick="showGlobalAlert('Segera Hadir', 'Daftar kantor cabang operasional sedang dipetakan.', 'info')">Locations</li><li onclick="showGlobalAlert('Segera Hadir', 'Halaman kontak tim support sedang disiapkan.', 'info')">Contact Us</li></ul></div>
+        <div class="footer-col"><h4>PROPERTIES</h4><ul><li onclick="showGlobalAlert('Segera Hadir', 'Halaman list properti terbaru sedang disinkronkan.', 'info')">New Listings</li><li onclick="showGlobalAlert('Segera Hadir', 'Kumpulan tren area populer sedang dikurasi.', 'info')">Trending Areas</li><li onclick="showGlobalAlert('Segera Hadir', 'Kalkulator simulasi KPR sedang dikembangkan.', 'info')">KPR Calculator</li></ul></div>
+        <div class="footer-col"><h4>SUPPORT</h4><ul><li onclick="showGlobalAlert('Segera Hadir', 'Halaman FAQ sedang disiapkan oleh tim developer.', 'info')">FAQ</li><li onclick="showGlobalAlert('Segera Hadir', 'Panduan pembelian properti sedang disusun.', 'info')">Purchase Guide</li><li onclick="showGlobalAlert('Segera Hadir', 'Help Center terpadu akan segera rilis.', 'info')">Help Center</li></ul></div>
+        <div class="copyright">© 2026 rumahIn</div>
+    </footer>
+</div>
+
+<script>
+    function scrollCarousel(rowId) {
+        const row = document.getElementById(rowId);
+        row.scrollBy({ left: 320, behavior: 'smooth' });
+    }
+
+    /* =========================================
+       ENGINE CUSTOM ALERT & CONFIRM POPUP SYSTEM
+       ========================================= */
+    function showGlobalAlert(title, text, type = 'success', confirmCallback = null) {
+        const modal = document.getElementById('globalAlertModal');
+        const iconEl = document.getElementById('globalAlertIcon');
+        const titleEl = document.getElementById('globalAlertTitle');
+        const textEl = document.getElementById('globalAlertText');
+        const actionsEl = document.getElementById('globalAlertActions');
+
+        titleEl.innerText = title;
+        textEl.innerText = text;
+
+        if (type === 'success') {
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #8da47e;"></i>';
+            actionsEl.innerHTML = `<button class="btn-modal-save" style="width: 100%; background: #8da47e;" onclick="closeGlobalAlert()">Oke</button>`;
+        } else if (type === 'error') {
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #d9534f;"></i>';
+            actionsEl.innerHTML = `<button class="btn-modal-save" style="width: 100%; background: #d9534f; border-color: #d9534f;" onclick="closeGlobalAlert()">Oke</button>`;
+        } else if (type === 'info') {
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #4a3f3a;"></i>';
+            actionsEl.innerHTML = `<button class="btn-modal-save" style="width: 100%; background: #4a3f3a; border-color: #4a3f3a;" onclick="closeGlobalAlert()">Oke</button>`;
+        } else if (type === 'confirm') {
+            iconEl.innerHTML = '<i class="fa-solid fa-circle-question" style="color: #e9bc5f;"></i>';
+            actionsEl.innerHTML = `
+                <button class="btn-modal-cancel" style="flex: 1;" onclick="closeGlobalAlert()">Batal</button>
+                <button class="btn-modal-save" style="flex: 1; background: #4a3f3a;" id="globalConfirmSubmitBtn">Ya, Proses</button>
+            `;
+            document.getElementById('globalConfirmSubmitBtn').onclick = function() {
+                closeGlobalAlert();
+                if (confirmCallback) confirmCallback();
+            };
+        }
+
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function closeGlobalAlert() {
+        const modal = document.getElementById('globalAlertModal');
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function logout() {
+        showGlobalAlert("Keluar Akun?", "Apakah Anda yakin ingin keluar dari sesi aktif rum⌂hin saat ini?", "confirm", function() {
+            localStorage.setItem('is_logged_in', 'false');
+            // UBAH DARI join.html MENJADI index.html
+            window.location.href = 'index.html'; 
+        });
+    }
+
+    /* =========================================
+       CUSTOM MODAL EDIT PROFILE LOGIC
+       ========================================= */
+    let currentEditField = '';
+
+    function openEditModal(field) {
+        currentEditField = field;
+        const user = JSON.parse(localStorage.getItem('rumahin_user')) || {};
+        const modal = document.getElementById('editDataModal');
+        const title = document.getElementById('modal-title');
+        const label = document.getElementById('modal-label');
+        const input = document.getElementById('modal-input');
+        const select = document.getElementById('modal-select');
+        const oldPass = document.getElementById('modal-input-pass-old');
+        const newPass = document.getElementById('modal-input-pass-new');
+
+        input.style.display = 'block';
+        select.style.display = 'none';
+        oldPass.style.display = 'none';
+        newPass.style.display = 'none';
+        input.type = 'text';
+
+        if (field === 'name') {
+            title.innerText = 'Ubah Nama Lengkap'; label.innerText = 'Nama Lengkap Baru'; input.value = user.name || '';
+        } else if (field === 'dob') {
+            title.innerText = 'Ubah Tanggal Lahir'; label.innerText = 'Tanggal Lahir Baru'; input.value = user.dob || '';
+        } else if (field === 'email') {
+            title.innerText = 'Ubah Email'; label.innerText = 'Email Baru'; input.value = user.email || ''; input.type = 'email';
+        } else if (field === 'phone') {
+            title.innerText = 'Ubah Nomor HP'; label.innerText = 'Nomor HP Baru'; input.value = user.phone || ''; input.type = 'tel';
+        } else if (field === 'gender') {
+            title.innerText = 'Ubah Jenis Kelamin'; label.innerText = 'Pilih Jenis Kelamin'; 
+            input.style.display = 'none'; select.style.display = 'block'; select.value = user.gender || 'Pria';
+        } else if (field === 'password') {
+            title.innerText = 'Ubah Kata Sandi'; label.innerText = 'Keamanan Akun'; 
+            input.style.display = 'none'; 
+            oldPass.style.display = 'block'; oldPass.value = '';
+            newPass.style.display = 'block'; newPass.value = '';
+        }
+
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('editDataModal');
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function saveEditData() {
+        let user = JSON.parse(localStorage.getItem('rumahin_user')) || {};
+        const input = document.getElementById('modal-input');
+        const select = document.getElementById('modal-select');
+        
+        if (currentEditField === 'password') {
+            const oldPassInput = document.getElementById('modal-input-pass-old').value;
+            const newPassInput = document.getElementById('modal-input-pass-new').value;
+            
+            if (user.password && oldPassInput !== user.password) {
+                showGlobalAlert("Gagal", "Kata sandi lama yang Anda masukkan salah!", "error"); return;
+            }
+            if (newPassInput.length < 6) {
+                showGlobalAlert("Gagal", "Kata sandi baru minimal harus 6 karakter!", "error"); return;
+            }
+            user.password = newPassInput;
+            closeEditModal();
+            showGlobalAlert("Berhasil", "Kata sandi akun Anda berhasil diperbarui.", "success");
+
+        } else if (currentEditField === 'gender') {
+            user.gender = select.value;
+            document.getElementById('val-gender').innerText = user.gender;
+            closeEditModal();
+            showGlobalAlert("Berhasil", "Jenis kelamin berhasil diubah.", "success");
+
+        } else {
+            const newVal = input.value.trim();
+            if(!newVal) { 
+                showGlobalAlert("Peringatan", "Data data baru tidak boleh kosong!", "error"); return; 
+            }
+
+            user[currentEditField] = newVal;
+            
+            if (currentEditField === 'name') {
+                document.getElementById('val-name').innerText = newVal;
+                document.getElementById('hero-name').innerText = `Hi, ${newVal.split(' ')[0]}!`;
+            } else if (currentEditField === 'dob') {
+                document.getElementById('val-dob').innerText = newVal;
+            } else if (currentEditField === 'email') {
+                document.getElementById('val-email').innerText = newVal;
+            } else if (currentEditField === 'phone') {
+                document.getElementById('val-phone').innerText = newVal;
+            }
+            closeEditModal();
+            showGlobalAlert("Berhasil Diperbarui", "Data profil Anda berhasil disimpan ke sistem.", "success");
+        }
+        localStorage.setItem('rumahin_user', JSON.stringify(user));
+    }
+
+    function updateProfilePhoto(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Image = e.target.result;
+                document.getElementById('profile-img-preview').src = base64Image;
+                let user = JSON.parse(localStorage.getItem('rumahin_user')) || {};
+                user.photo = base64Image;
+                localStorage.setItem('rumahin_user', JSON.stringify(user));
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    /* =========================================
+       MANAJEMEN DATA SAVED, HISTORY & BOOKINGS
+       ========================================= */
+    function removeSavedProperty(id) {
+        let savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+        savedProps = savedProps.filter(p => String(p.id) !== String(id));
+        localStorage.setItem('rumahin_saved_props', JSON.stringify(savedProps));
+        renderSavedProperties(); 
+    }
+
+    function clearHistory() {
+        showGlobalAlert("Hapus Riwayat?", "Tindakan ini akan menghapus seluruh daftar properti yang terakhir dilihat.", "confirm", function() {
+            localStorage.removeItem('rumahin_last_seen');
+            renderHistoryProperties(); 
+        });
+    }
+
+    // POIN 4: FUNGSI HAPUS SATU JADWAL BOOKING
+    function removeBooking(id) {
+        showGlobalAlert("Batalkan Jadwal?", "Apakah Anda yakin ingin membatalkan jadwal rencana kunjungan ini?", "confirm", function() {
+            let bookings = JSON.parse(localStorage.getItem('rumahin_bookings')) || [];
+            bookings = bookings.filter(b => String(b.id) !== String(id));
+            localStorage.setItem('rumahin_bookings', JSON.stringify(bookings));
+            renderBookings();
+            showGlobalAlert("Sukses", "Jadwal kunjungan Anda berhasil dibatalkan.", "info");
+        });
+    }
+
+    // POIN 4: FUNGSI BERSIHKAN SEMUA RIWAYAT JADWAL BOOKING
+    function clearAllBookings() {
+        let bookings = JSON.parse(localStorage.getItem('rumahin_bookings')) || [];
+        if(bookings.length === 0) return;
+
+        showGlobalAlert("Batalkan Semua?", "Apakah Anda yakin ingin membatalkan seluruh daftar rencana janji temu kunjungan?", "confirm", function() {
+            localStorage.removeItem('rumahin_bookings');
+            renderBookings();
+            showGlobalAlert("Sukses", "Seluruh jadwal kunjungan berhasil dibatalkan secara massal.", "info");
+        });
+    }
+
+    function renderSavedProperties() {
+        const savedProps = JSON.parse(localStorage.getItem('rumahin_saved_props')) || [];
+        const savedContainer = document.getElementById('row-saved');
+        if (savedProps.length === 0) {
+            savedContainer.innerHTML = '<div style="padding: 20px; color: #888; font-style: italic; width: 100%;">Belum ada properti yang kamu simpan.</div>';
+        } else {
+            savedContainer.innerHTML = savedProps.map(p => `
+                <div class="property-card">
+                    <img src="${p.img}" alt="Property">
+                    <div class="card-header"><span class="price">${p.price}</span><i class="fa-solid fa-bookmark bookmark-icon saved" onclick="removeSavedProperty('${p.id}')" title="Hapus dari Simpanan"></i></div>
+                    <h4 class="title">${p.title}</h4>
+                    <p class="location">${p.location}</p>
+                    <div class="specs"><span style="font-size: 11px;">${p.specs}</span></div>
+                    <div class="card-footer"><span class="match-badge">${p.match}</span><button class="btn-more" onclick="window.location.href='${p.link}'">More <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></button></div>
+                </div>`).join('');
+        }
+    }
+
+    function renderHistoryProperties() {
+        const historyProps = JSON.parse(localStorage.getItem('rumahin_last_seen')) || [];
+        const historyContainer = document.getElementById('row-history');
+        if (historyProps.length === 0) {
+            historyContainer.innerHTML = '<div style="padding: 20px; color: #888; font-style: italic; width: 100%;">Kamu belum mengklik properti apa pun hari ini.</div>';
+        } else {
+            historyContainer.innerHTML = historyProps.map(p => `
+                <div class="property-card">
+                    <img src="${p.img}" alt="Property">
+                    <div class="card-header"><span class="price">${p.price}</span></div>
+                    <h4 class="title">${p.title}</h4>
+                    <p class="location">${p.location}</p>
+                    <div class="specs"><span style="font-size: 11px;">${p.specs}</span></div>
+                    <div class="card-footer"><span class="match-badge">${p.match}</span><button class="btn-more" onclick="window.location.href='${p.link}'">More <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></button></div>
+                </div>`).join('');
+        }
+    }
+
+    // POIN 4: ENGINE RENDER VISUAL LIST KARTU JADWAL KUNJUNGAN
+    function renderBookings() {
+        const bookings = JSON.parse(localStorage.getItem('rumahin_bookings')) || [];
+        const bookingsContainer = document.getElementById('row-bookings');
+        if (bookings.length === 0) {
+            bookingsContainer.innerHTML = '<div style="padding: 20px; color: #888; font-style: italic; width: 100%;">Belum ada jadwal rencana cek rumah yang diajukan.</div>';
+        } else {
+            bookingsContainer.innerHTML = bookings.map(b => `
+                <div class="property-card" style="border: 1.5px solid #8da47e;">
+                    <img src="${b.img}" alt="Property">
+                    <div class="card-header">
+                        <span class="price">${b.price}</span>
+                        <i class="fa-solid fa-calendar-xmark" style="color: #d9534f; cursor: pointer; font-size: 18px;" onclick="removeBooking('${b.id}')" title="Batalkan Jadwal"></i>
+                    </div>
+                    <h4 class="title">${b.title}</h4>
+                    <div style="margin-top: 10px; padding: 10px; background: #f4f8ed; border-radius: 12px; border: 1px solid #d4dfc8; font-size: 0.8rem; color: #4a5d4e;">
+                        <div><i class="fa-regular fa-calendar-days"></i> Rencana: <strong>${b.date}</strong></div>
+                        <div style="margin-top: 4px;"><i class="fa-regular fa-clock"></i> Waktu: Jam <strong>${b.time}</strong></div>
+                    </div>
+                </div>`).join('');
+        }
+    }
+
+    /* =========================================
+       MEMUAT DATA SAAT HALAMAN DIBUKA
+       ========================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+        const user = JSON.parse(localStorage.getItem('rumahin_user'));
+        if (user) {
+            const firstName = user.name ? user.name.split(' ')[0] : 'Raya';
+            document.getElementById('hero-name').innerText = `Hi, ${firstName}!`;
+            if(user.name) document.getElementById('val-name').innerText = user.name;
+            if(user.email) document.getElementById('val-email').innerText = user.email;
+            if(user.phone) document.getElementById('val-phone').innerText = user.phone;
+            if(user.dob) document.getElementById('val-dob').innerText = user.dob;
+            if(user.gender) document.getElementById('val-gender').innerText = user.gender;
+            if(user.photo) document.getElementById('profile-img-preview').src = user.photo;
+        }
+
+        const savedPersonality = localStorage.getItem('rumahin_personality');
+        if (savedPersonality) {
+            document.getElementById('hero-personality').innerText = savedPersonality;
+        }
+
+        renderSavedProperties();
+        renderHistoryProperties();
+        renderBookings(); // Panggil render jadwal booking baru
+    });
+</script>
+</body>
+</html>

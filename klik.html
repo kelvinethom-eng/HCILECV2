@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Properti - RumAhin</title>
+
+    <script>
+        if (localStorage.getItem('is_logged_in') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { 
+            background-color: #f8f9f4; 
+            color: #333; 
+            overflow-x: hidden; 
+            line-height: 1.6; 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- BACKGROUND DECORATIONS --- */
+        .bg-container {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .bg-wave-1 {
+            position: absolute; top: -10%; left: 20%; width: 60%; height: 50%;
+            background: radial-gradient(circle, #ffffff 0%, transparent 70%); opacity: 0.8;
+        }
+        .bg-wave-2 {
+            position: absolute; top: 40%; left: -10%; width: 120%; height: 800px;
+            background: #e2ecd6; border-radius: 50% 50% 0 0 / 20% 40% 0 0;
+            transform: rotate(-6deg); filter: blur(45px); opacity: 0.7;
+        }
+        .bg-wave-3 {
+            position: absolute; top: 55%; left: -5%; width: 110%; height: 800px;
+            background: #d4e3c5; border-radius: 50% 50% 0 0 / 30% 20% 0 0;
+            transform: rotate(3deg); filter: blur(60px); opacity: 0.8;
+        }
+
+        /* --- NAVBAR --- */
+        .top-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 25px 50px; position: relative; z-index: 10;
+        }
+        .logo { font-size: 24px; font-weight: 800; color: #3b3633; text-decoration: none; display: flex; align-items: center; gap: 5px; letter-spacing: -0.5px; }
+        .logo span { color: #7fa68d; font-size: 28px; line-height: 1; }
+        
+        .nav-pill-container {
+            background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 40px; padding: 5px; display: flex; gap: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); backdrop-filter: blur(10px);
+        }
+        .nav-pill-container a {
+            text-decoration: none; color: #777; font-size: 14px; font-weight: 500;
+            padding: 7px 32px; border-radius: 30px; transition: all 0.3s ease;
+        }
+        .nav-pill-container a:hover { color: #333; }
+        .nav-pill-container a.active { background: #fff; color: #333; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .nav-spacer { width: 100px; } 
+
+        /* --- MAIN CONTENT WRAPPER --- */
+        main { max-width: 1100px; margin: 0 auto; padding: 10px 20px 80px; position: relative; z-index: 5; display: flex; flex-direction: column; gap: 20px; }
+
+        /* --- GLASS CARD STYLE --- */
+        .glass-card {
+            background: rgba(253, 251, 247, 0.75);
+            border: 1.5px solid rgba(171, 184, 163, 0.5);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        /* --- GALLERY SECTION --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 15px;
+            height: 380px;
+        }
+        .img-main {
+            border-radius: 18px;
+            background: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80') center/cover;
+            cursor: pointer; transition: 0.3s;
+        }
+        .img-main:hover { opacity: 0.9; }
+        .img-sub-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+        }
+        .img-sub {
+            border-radius: 15px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer; transition: 0.3s;
+        }
+        .img-sub:hover { opacity: 0.8; }
+        .img-sub:nth-child(1) { background-image: url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=400&q=80'); }
+        .img-sub:nth-child(2) { background-image: url('https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&q=80'); }
+        .img-sub:nth-child(3) { background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&q=80'); }
+        .img-sub.more-photos {
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&q=80');
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; font-size: 14px;
+        }
+        .img-sub.more-photos:hover { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&q=80'); }
+
+        /* --- CONTENT SPLIT LAYOUT --- */
+        .content-split {
+            display: grid;
+            grid-template-columns: 2fr 1.1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* --- LEFT COLUMN --- */
+        .left-col { padding: 30px; }
+        
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .price-text { font-size: 38px; font-weight: 700; color: #3b3633; letter-spacing: -1px; line-height: 1; }
+        .bookmark { font-size: 26px; color: #666; cursor: pointer; transition: 0.2s; }
+        .bookmark:hover { color: #e9bc5f; transform: scale(1.1); }
+        .bookmark.saved { color: #e9bc5f; }
+
+        .badges-row { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .badge-dark { background: #4a3f3a; color: white; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .badge-dark:hover { background: #332b27; transform: translateY(-2px); }
+        
+        .prop-title { font-size: 20px; font-weight: 500; color: #333; margin-bottom: 8px; line-height: 1.3; }
+        .prop-loc { font-size: 12px; color: #777; margin-bottom: 5px; }
+        .prop-loc a { color: #5a9c90; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 4px; margin-top: 4px; transition: 0.2s; cursor: pointer;}
+        .prop-loc a:hover { color: #3b7066; text-decoration: underline; }
+        .prop-updated { font-size: 11px; color: #999; margin-bottom: 20px; }
+
+        .vibe-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 30px; }
+        .vibe-badge { background: #f0f4ec; color: #4a5d4e; padding: 6px 12px; border-radius: 15px; font-size: 12px; font-weight: 600; border: 1px solid #d4e3c5; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+
+        .section-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 15px; }
+        
+        .specs-boxes { display: flex; gap: 15px; margin-bottom: 25px; }
+        .spec-box { border: 1px solid #d5d3c8; border-radius: 12px; padding: 12px 15px; flex: 1; background: rgba(255,255,255,0.4); }
+        .spec-box .icon-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; font-weight: 600; margin-bottom: 4px; }
+        .spec-box .val { font-size: 13px; color: #333; }
+
+        .room-list { border-bottom: 1px solid #d5d3c8; padding-bottom: 25px; margin-bottom: 25px; }
+        .room-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 13px; color: #555; }
+        .room-row:last-child { border-bottom: none; }
+        .room-row span:last-child { font-weight: 600; color: #333; }
+        .load-more { color: #5a9c90; font-size: 12px; font-weight: 600; margin-top: 10px; cursor: pointer; display: inline-block; transition: 0.2s;}
+        .load-more:hover { color: #3b7066; }
+
+        .desc-text { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 10px; transition: 0.3s; }
+        .fac-list { list-style: none; margin-bottom: 30px; }
+        .fac-list li { font-size: 13px; color: #444; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+
+        .map-container { 
+            width: 100%; height: 250px; border-radius: 20px; margin-bottom: 10px;
+            overflow: hidden; border: 1px solid #d5d3c8; position: relative;
+        }
+        .map-container iframe { width: 100%; height: 100%; border: 0; }
+        .btn-open-map {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #fdfdfa; border: 1px solid #d5d3c8; padding: 8px 16px;
+            border-radius: 20px; font-size: 12px; font-weight: 600; color: #333;
+            cursor: pointer; transition: 0.2s; margin-bottom: 30px;
+        }
+        .btn-open-map:hover { background: #e5edc8; }
+
+        .loc-list { margin-bottom: 30px; }
+        .loc-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #555; margin-bottom: 12px; }
+        .loc-row .place { display: flex; align-items: center; gap: 8px; }
+
+        .ditl-box { background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(240, 244, 236, 0.8) 100%); border: 1px solid rgba(171, 184, 163, 0.6); border-radius: 20px; padding: 25px; margin-bottom: 40px; }
+        .ditl-header { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 15px; font-weight: 700; color: #3b3633; }
+        .ditl-desc { font-size: 12px; color: #666; margin-bottom: 15px; }
+        .ditl-timeline { border-left: 2px dashed #ababa3; margin-left: 10px; padding-left: 20px; margin-top: 15px; }
+        .ditl-item { position: relative; margin-bottom: 18px; font-size: 13px; color: #555; }
+        .ditl-item::before { content: ''; position: absolute; left: -27px; top: 4px; width: 12px; height: 12px; background: #7fa68d; border-radius: 50%; box-shadow: 0 0 0 3px rgba(127, 166, 141, 0.2); }
+        .ditl-item:last-child { margin-bottom: 0; }
+        .ditl-item strong { color: #333; font-weight: 600; }
+        .ditl-cost { margin-top: 20px; font-size: 12px; background: rgba(255,255,255,0.7); padding: 12px 15px; border-radius: 12px; border: 1px solid #e2ecd6; color: #4a5d4e; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+
+        .kpr-box { background: rgba(235, 240, 230, 0.6); border: 1px solid rgba(171, 184, 163, 0.6); border-radius: 20px; padding: 25px; margin-bottom: 30px; }
+        .kpr-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .kpr-row span:first-child { font-size: 14px; font-weight: 600; color: #333; }
+        .kpr-row span:last-child { font-size: 14px; color: #555; font-weight: 500; }
+        
+        .kpr-dp-row { display: flex; justify-content: space-between; font-size: 12px; color: #555; margin-bottom: 8px; }
+        .kpr-slider-container { position: relative; margin-bottom: 8px; }
+        .kpr-slider-container input[type="range"] { 
+            width: 100%; -webkit-appearance: none; appearance: none; height: 30px; background: rgba(171, 184, 163, 0.4); border-radius: 15px; outline: none; padding: 0 5px;
+        }
+        .kpr-slider-container input[type="range"]::-webkit-slider-thumb { 
+            -webkit-appearance: none; appearance: none; width: 22px; height: 22px; background: white; border-radius: 50%; cursor: pointer; border: 2px solid #ccc; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.1s;
+        }
+        .kpr-slider-container input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        .dp-overlay { position: absolute; left: 15px; top: 7px; font-size: 12px; font-weight: 600; color: #333; pointer-events: none; }
+        .dp-val-overlay { position: absolute; right: 15px; top: 7px; font-size: 12px; font-weight: 600; color: #333; pointer-events: none; }
+        
+        .kpr-labels { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 20px; }
+        .kpr-info-pill { background: rgba(171, 184, 163, 0.3); padding: 10px 15px; border-radius: 12px; font-size: 11.5px; color: #555; margin-bottom: 25px; display: flex; align-items: flex-start; gap: 10px;}
+        
+        .bank-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; }
+        .bank-info { display: flex; align-items: center; gap: 15px; }
+        .bank-logo { font-size: 24px; font-weight: 800; color: #0056b3; font-style: italic; letter-spacing: -1px; }
+        .bank-price h4 { font-size: 16px; color: #333; margin-bottom: 2px; }
+        .bank-price p { font-size: 10px; color: #777; }
+        .btn-interested { background: transparent; border: 1px solid #666; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #333; cursor: pointer; transition: 0.2s; }
+        .btn-interested:hover { background: #333; color: white; }
+
+        .tlc-box { background: rgba(248, 244, 230, 0.7); border: 1px solid rgba(220, 210, 190, 0.8); }
+        .tlc-pill { background: rgba(230, 210, 180, 0.4); }
+        .tlc-total-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 15px; margin-top: 15px; }
+
+        /* --- RIGHT COLUMN (SIDEBAR) --- */
+        .right-col { position: sticky; top: 100px; padding: 30px; text-align: center; }
+        .r-title { font-size: 22px; color: #555; font-weight: 400; margin-bottom: 5px; }
+        .r-title strong { color: #333; font-weight: 700; }
+        .r-match { font-size: 36px; font-weight: 300; color: #3b3633; margin-bottom: 25px; letter-spacing: -1px; }
+        
+        .cobuy-box { background: rgba(255, 255, 255, 0.6); border: 1px dashed rgba(171, 184, 163, 0.8); border-radius: 18px; padding: 20px 15px; margin-bottom: 30px; text-align: left; }
+        .cobuy-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .cobuy-desc { font-size: 12px; color: #666; margin-bottom: 15px; line-height: 1.5; }
+        .cobuy-btn { background: #4a3f3a; color: white; border: none; padding: 10px; border-radius: 12px; font-size: 12px; width: 100%; cursor: pointer; transition: 0.2s; font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .cobuy-btn:hover { background: #332b27; transform: translateY(-2px); }
+        .avatars-sync { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 15px; }
+        .avatars-sync .circle { width: 45px; height: 45px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .avatars-sync .plus { font-size: 14px; color: #7fa68d; }
+
+        .schedule-box { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(171, 184, 163, 0.6); border-radius: 18px; padding: 20px 15px; margin-bottom: 30px; text-align: left; }
+        .schedule-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .schedule-desc { font-size: 12px; color: #666; margin-bottom: 15px; line-height: 1.4; }
+        .date-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; scrollbar-width: none; }
+        .date-scroll::-webkit-scrollbar { display: none; }
+        .date-chip { flex: 0 0 calc(25% - 8px); background: #fdfbf7; border: 1px solid #ddd; border-radius: 12px; padding: 10px 5px; text-align: center; cursor: pointer; transition: 0.2s; min-width: 50px;}
+        .date-chip:hover { border-color: #7fa68d; }
+        .date-chip.active { background: #7fa68d; border-color: #7fa68d; color: white; box-shadow: 0 4px 10px rgba(127, 166, 141, 0.3); }
+        .date-chip .day { display: block; font-size: 11px; margin-bottom: 2px; }
+        .date-chip .date { display: block; font-size: 16px; font-weight: 700; }
+        .date-chip.active .day, .date-chip.active .date { color: white; }
+        
+        .time-select { margin-bottom: 15px; }
+        .time-select select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; font-size: 13px; color: #333; outline: none; background: #fff; cursor: pointer;}
+        .time-select select:focus { border-color: #7fa68d; }
+        
+        .schedule-btn { background: #7fa68d; color: white; border: none; padding: 12px; border-radius: 12px; font-size: 13px; width: 100%; cursor: pointer; transition: 0.2s; font-weight: 600; box-shadow: 0 4px 10px rgba(127, 166, 141, 0.2); }
+        .schedule-btn:hover { background: #6b8f78; transform: translateY(-2px); }
+
+        .agent-card { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; text-align: left; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 25px; }
+        .agent-avatar { width: 50px; height: 50px; background: #9b9a96; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; font-family: 'Georgia', serif; }
+        .agent-info h4 { font-size: 14px; color: #333; text-decoration: underline; margin-bottom: 2px; }
+        .agent-info p { font-size: 11px; color: #777; }
+        .agent-info .logo-small { font-size: 11px; font-weight: bold; color: #333; margin-top: 5px; }
+        .agent-info .logo-small span { color: #7fa68d; }
+
+        .btn-contact { width: 100%; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-phone { background: transparent; border: 1px solid #7fa68d; color: #4a5d4e; margin-bottom: 10px; }
+        .btn-phone:hover { background: rgba(127, 166, 141, 0.1); }
+        .btn-wa { background: #7fa68d; border: none; color: white; box-shadow: 0 4px 10px rgba(127, 166, 141, 0.3); }
+        .btn-wa:hover { background: #6b8f78; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(127, 166, 141, 0.4); }
+
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* --- MODAL NOTIFIKASI BOOKING --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content-booking {
+            background: #fff; width: 90%; max-width: 400px; border-radius: 25px;
+            padding: 35px 30px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            position: relative; transform: translateY(20px); transition: transform 0.3s ease;
+        }
+        .modal-overlay.show .modal-content-booking { transform: translateY(0); }
+        .success-icon { font-size: 60px; color: #7fa68d; margin-bottom: 20px; }
+        .modal-content-booking h2 { font-size: 22px; color: #3b3633; margin-bottom: 10px; font-weight: 700; }
+        .modal-content-booking p { font-size: 14px; color: #555; margin-bottom: 20px; line-height: 1.5; }
+        .modal-content-booking strong { color: #333; }
+        .agent-info-small { background: #f0f4ec; padding: 12px 15px; border-radius: 12px; font-size: 12px; color: #4a5d4e; margin-bottom: 25px; border: 1px solid #d4e3c5; }
+        .btn-close-booking { background: #4a3f3a; color: white; border: none; padding: 14px 25px; border-radius: 15px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; }
+        .btn-close-booking:hover { background: #332b27; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* --- STYLING UNTUK FULLSCREEN GALLERY MODAL --- */
+        .gallery-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #111; z-index: 2000; display: none; flex-direction: column;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .gallery-modal-overlay.show { display: flex; opacity: 1; }
+        
+        .gallery-header {
+            display: flex; justify-content: space-between; padding: 20px;
+            background: rgba(0,0,0,0.6); align-items: center; z-index: 10;
+        }
+        .gallery-tabs { display: flex; gap: 15px; }
+        .gallery-tab {
+            background: transparent; color: #aaa; border: 1.5px solid #555;
+            padding: 8px 18px; border-radius: 20px; cursor: pointer; transition: 0.2s;
+            font-size: 13px; font-weight: 600;
+        }
+        .gallery-tab.active { background: white; color: #111; border-color: white; }
+        .gallery-tab:hover:not(.active) { color: white; border-color: #888; }
+        
+        .btn-close-gallery {
+            background: rgba(255,255,255,0.2); color: white; width: 40px; height: 40px;
+            border-radius: 50%; border: none; font-size: 18px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-close-gallery:hover { background: rgba(255,255,255,0.4); transform: scale(1.1); }
+        
+        .gallery-body { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .gallery-img-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; touch-action: pan-y; }
+        .gallery-img-container img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 0.2s ease; }
+        
+        .nav-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.2);
+            width: 50px; height: 50px; border-radius: 50%; font-size: 20px; cursor: pointer;
+            z-index: 10; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .nav-arrow:hover { background: rgba(255,255,255,0.3); }
+        .nav-left { left: 20px; }
+        .nav-right { right: 20px; }
+        
+        .gallery-360-container { width: 100%; height: 100%; display: none; background: #000; }
+        .gallery-360-container iframe { width: 100%; height: 100%; border: none; }
+        
+        .gallery-footer { padding: 20px; background: rgba(0,0,0,0.6); display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; z-index: 10; }
+        .gallery-footer::-webkit-scrollbar { display: none; }
+        .thumb { width: 80px; height: 60px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; opacity: 0.4; transition: 0.2s; object-fit: cover; flex-shrink: 0; }
+        .thumb:hover { opacity: 0.8; }
+        .thumb.active { opacity: 1; border-color: white; transform: scale(1.05); }
+
+        /* --- RESPONSIVE MOBILE OPTIMIZATION (POIN 4) --- */
+        @media (max-width: 768px) {
+            .top-nav { padding: 20px; flex-direction: column; gap: 10px; text-align: center; }
+            .nav-spacer { display: none; }
+            .gallery-grid { grid-template-columns: 1fr; height: 240px; }
+            .img-sub-grid { display: none; }
+            .content-split { grid-template-columns: 1fr; }
+            .left-col { padding: 20px 15px; }
+            .right-col { position: relative; top: 0; padding: 20px 15px; }
+            .price-text { font-size: 28px; }
+            .specs-boxes { flex-direction: column; gap: 10px; }
+            .date-chip { flex: 0 0 23%; }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container">
+        <div class="bg-wave-1"></div>
+        <div class="bg-wave-2"></div>
+        <div class="bg-wave-3"></div>
+    </div>
+
+    <nav class="top-nav">
+        <a href="homepage.html" class="logo">rum<span>⌂</span>hin</a>
+        <div class="nav-pill-container">
+            <a href="homepage.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <div class="nav-spacer"></div>
+    </nav>
+
+    <main>
+        <div class="glass-card gallery-grid" onclick="openGalleryUI()">
+            <div class="img-main"></div>
+            <div class="img-sub-grid">
+                <div class="img-sub"></div>
+                <div class="img-sub"></div>
+                <div class="img-sub"></div>
+                <div class="img-sub more-photos">See all ➔</div>
+            </div>
+        </div>
+
+        <div class="content-split">
+            <div class="glass-card left-col">
+                <div class="price-row">
+                    <div class="price-text">Rp 11M</div>
+                    <div class="bookmark" id="btn-bookmark" onclick="toggleBookmark()"><i class="fa-regular fa-bookmark"></i></div>
+                </div>
+
+                <div class="badges-row">
+                    <div class="badge-dark" onclick="scrollToSection('kpr-section')">Installments starting from Rp 19 Million/month ➔</div>
+                    <div class="badge-dark" onclick="contactAgent('wa')">Get More Information ➔</div>
+                </div>
+
+                <h1 class="prop-title">Dijual Rumah di Kemang Residence, Kemang Dalam, Jak...</h1>
+                <div class="prop-loc">
+                    Kemang, Jakarta Selatan
+                    <a onclick="scrollToSection('map-section')">📍 See Location</a>
+                </div>
+                <div class="prop-updated">Last Updated 30 May 2026</div>
+
+                <div class="section-title" style="margin-bottom: 10px;">Vibe & Aura Lingkungan</div>
+                <div class="vibe-row">
+                    <span class="vibe-badge">🚶‍♂️ Stroller Friendly</span>
+                    <span class="vibe-badge">🍜 Foodie Haven</span>
+                    <span class="vibe-badge">🤫 Introvert Friendly</span>
+                    <span class="vibe-badge">🐶 Pet Friendly Area</span>
+                </div>
+
+                <div class="section-title">Spesifications</div>
+                <div class="specs-boxes">
+                    <div class="spec-box"><div class="icon-label"><span>▤</span> Land area</div><div class="val">316 m2</div></div>
+                    <div class="spec-box"><div class="icon-label"><span>🏠</span> Building area</div><div class="val">470 m2</div></div>
+                    <div class="spec-box"><div class="icon-label"><span>✦</span> Building Condition</div><div class="val">Brand new / -</div></div>
+                </div>
+
+                <div class="room-list">
+                    <div class="room-row"><span>Bedroom</span><span>5</span></div>
+                    <div class="room-row"><span>Bathroom</span><span>6</span></div>
+                    <div class="room-row"><span>Carport</span><span>3</span></div>
+                    <span class="load-more" onclick="expandRooms(this)">Load more ⌄</span>
+                </div>
+
+                <div class="section-title">Deskripsi</div>
+                <div class="desc-text" id="desc-text">
+                    For sale brand New House at Kemang Residence! Kemang, Jakarta Selatan<br>
+                    Dalam Cluster<br>
+                    Lingkungan tenang, Jalan lebar
+                </div>
+                <span class="load-more" style="margin-bottom: 25px;" onclick="expandText(this)">Load more ⌄</span>
+
+                <div class="section-title">Facilities</div>
+                <ul class="fac-list">
+                    <li>🏊‍♂️ Swimming Pool</li>
+                    <li>⛱ Rooftop</li>
+                    <li>🛗 Lift</li>
+                </ul>
+
+                <div class="section-title" id="map-section">Estimated Location</div>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.035728551465!2d106.81238931537025!3d-6.259021295469493!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f1a20a6538d5%3A0x6e9f28325a7a92df!2sKemang%2C%20South%20Jakarta%20City%2C%20Jakarta!5e0!3m2!1sen!2sid!4v1680000000000!5m2!1sen!2sid" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <button class="btn-open-map" onclick="window.open('https://maps.google.com/?q=Kemang,+Jakarta+Selatan', '_blank')">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka di Google Maps
+                </button>
+
+                <div class="section-title">Locations</div>
+                <div class="loc-list">
+                    <div class="loc-row"><div class="place">🎓 School (SMAN 78 Jakarta)</div><span>500m</span></div>
+                    <div class="loc-row"><div class="place">💼 Work (Ashta District 8)</div><span>1KM</span></div>
+                    <div class="loc-row"><div class="place">🎾 JK's Padel</div><span>1.2KM</span></div>
+                    <div class="loc-row"><div class="place">🍽 Foodcourt Plaza 5</div><span>1.2KM</span></div>
+                    <div class="loc-row"><div class="place">🏢 Raya tower</div><span>1.5KM</span></div>
+                </div>
+
+                <div class="section-title">"A Day in The Life" Simulator</div>
+                <div class="ditl-box">
+                    <div class="ditl-header"><i class="fa-solid fa-car-side" style="color: #7fa68d;"></i> Rute Harian Realistis Kamu</div>
+                    <div class="ditl-desc">Simulasi visual perjalanan dari rumah baru kamu di Kemang menuju area aktivitas utama.</div>
+                    <div class="ditl-timeline">
+                        <div class="ditl-item"><strong>07:30 WIB</strong> - Kamu berangkat meninggalkan cluster Kemang Residence.</div>
+                        <div class="ditl-item"><strong>07:40 WIB</strong> - ☕ Mampir sebentar untuk beli kopi di Fore Coffee terdekat.</div>
+                        <div class="ditl-item"><strong>07:50 WIB</strong> - Memulai perjalanan via rute arteri menuju wilayah Jakarta Barat menggunakan MRT & angkutan lanjutan/kendaraan pribadi.</div>
+                        <div class="ditl-item"><strong>08:35 WIB</strong> - Tiba di kampus <strong>Universitas Bina Nusantara (School of Computer Science), Kebon Jeruk</strong>. Waktu tempuh sekitar 1 jam, bersiap untuk kegiatan akademikmu!</div>
+                    </div>
+                    <div class="ditl-cost">
+                        <i class="fa-solid fa-wallet" style="color: #4a5d4e;"></i> Estimasi Biaya Transport Bulanan: Rp 850.000
+                    </div>
+                </div>
+
+                <div class="section-title" id="kpr-section">KPR Simulation</div>
+                <div class="kpr-box">
+                    <div class="kpr-row"><span>Property Price</span><span>Rp 11.000.000.000</span></div>
+                    <div class="kpr-dp-row"><span>Down payment</span><span>0%</span></div>
+                    <div class="kpr-slider-container">
+                        <span class="dp-overlay" id="dp-percent-label">20%</span>
+                        <span class="dp-val-overlay" id="dp-value-label">2.200.000.000</span>
+                        <input type="range" id="dp-slider" min="0" max="100" value="20" step="5">
+                    </div>
+                    <div class="kpr-labels"><span></span><span>50%</span></div>
+                    <div class="kpr-info-pill">
+                        <i class="fa-solid fa-circle-info" style="color: #7fa68d; margin-top: 3px;"></i> 
+                        <div>A 20% down payment is the recommended minimum amount.</div>
+                    </div>
+                    <div class="bank-row">
+                        <div class="bank-info">
+                            <div class="bank-logo">BCA</div>
+                            <div class="bank-price">
+                                <h4 id="kpr-monthly-label">Rp 19.000.000 <span style="font-size:10px; color:#777; font-weight:400;">Per month</span></h4>
+                                <p>Fixed rate 2.8% (1 tahun)</p>
+                            </div>
+                        </div>
+                        <button class="btn-interested" onclick="contactAgent('wa')">I'm Interested</button>
+                    </div>
+                </div>
+
+                <div class="section-title" style="display: flex; align-items: baseline; gap: 8px;">
+                    Total Living Cost <span style="font-size: 12px; color: #7fa68d; font-weight: normal;">(Realistis)</span>
+                </div>
+                <div class="kpr-box tlc-box">
+                    <div class="kpr-info-pill tlc-pill">
+                        <i class="fa-solid fa-heart" style="color: #c97a7e; margin-top: 2px;"></i> 
+                        <div><strong>rumahIn Caring Note:</strong> Jangan lupakan biaya tersembunyi setelah serah terima! Ini estimasi jujur kami untuk pengeluaran bulananmu.</div>
+                    </div>
+                    <div class="kpr-row"><span style="color: #555;">Cicilan KPR per Bulan</span><span id="tlc-kpr-val" style="font-weight: 600;">Rp 19.000.000</span></div>
+                    <div class="kpr-row"><span style="color: #555;">IPL / Maintenance (Estimasi)</span><span style="font-weight: 600;">Rp 1.000.000</span></div>
+                    <div class="kpr-row"><span style="color: #555;">Listrik, Air & Internet (Estimasi)</span><span style="font-weight: 600;">Rp 1.500.000</span></div>
+                    <div class="tlc-total-row">
+                        <div style="font-size: 15px; font-weight: 700; color: #333;">Total Pengeluaran Rumah</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #3b3633;" id="tlc-total-val">
+                            Rp 21.500.000 <span style="font-size: 12px; font-weight: normal; color:#777;">/ bln</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="glass-card right-col">
+                <div class="r-title">The Quiet Nest - <strong>Pick!</strong></div>
+                <div class="r-match">98% match</div>
+
+                <div class="cobuy-box">
+                    <div class="cobuy-title"><i class="fa-solid fa-link"></i> Fitur Kolaborasi Partner</div>
+                    <div class="avatars-sync">
+                        <div class="circle" style="background: #e2ecd6; color: #4a5d4e;">You</div>
+                        <i class="fa-solid fa-plus plus"></i>
+                        <div class="circle" style="background: #fdfbf7; color: #aaa; border: 2px dashed #aaa;"><i class="fa-solid fa-user"></i></div>
+                    </div>
+                    <div class="cobuy-desc">Tautkan akun dengan pasanganmu untuk menghitung <strong>Compromise Score</strong> dari dua Living Personality yang berbeda. Temukan "Jalan Tengah" rumah impian kalian berdua!</div>
+                    <button class="cobuy-btn" onclick="openPartnerSync()"><i class="fa-solid fa-users" style="margin-right:5px;"></i> Tautkan Akun Partner</button>
+                </div>
+
+                <div class="schedule-box">
+                    <div class="schedule-title"><i class="fa-regular fa-calendar-check" style="color: #7fa68d;"></i> Jadwalkan Cek Rumah</div>
+                    <p class="schedule-desc">Pilih tanggal dan waktu untuk melihat properti ini secara langsung didampingi oleh agen kami.</p>
+                    <div class="date-scroll">
+                        <div class="date-chip active" onclick="selectDate(this)"><span class="day">Kam</span><span class="date">15</span></div>
+                        <div class="date-chip" onclick="selectDate(this)"><span class="day">Jum</span><span class="date">16</span></div>
+                        <div class="date-chip" onclick="selectDate(this)"><span class="day">Sab</span><span class="date">17</span></div>
+                        <div class="date-chip" onclick="selectDate(this)"><span class="day">Min</span><span class="date">18</span></div>
+                        <div class="date-chip" onclick="selectDate(this)"><span class="day">Sen</span><span class="date">19</span></div>
+                    </div>
+                    <div class="time-select">
+                        <select id="viewing-time">
+                            <option value="" disabled selected>Pilih Jam Kunjungan</option>
+                            <option value="09:00">Pagi - 09:00 WIB</option>
+                            <option value="11:00">Siang - 11:00 WIB</option>
+                            <option value="14:00">Sore - 14:00 WIB</option>
+                            <option value="16:00">Sore - 16:00 WIB</option>
+                        </select>
+                    </div>
+                    <button class="schedule-btn" onclick="bookViewing()">Ajukan Jadwal Kunjungan</button>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-avatar">A</div>
+                    <div class="agent-info">
+                        <h4>Asa Nebula Wardani</h4>
+                        <p>Corporate agent</p>
+                        <div class="logo-small">rum<span>⌂</span>hin</div>
+                    </div>
+                </div>
+
+                <div class="contact-grid">
+                    <button class="btn-contact btn-phone" onclick="contactAgent('phone')"><i class="fa-solid fa-phone"></i> +6281234567</button>
+                    <button class="btn-contact btn-wa" onclick="contactAgent('wa')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="bookingSuccessModal">
+        <div class="modal-content-booking">
+            <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <h2>Booking Berhasil!</h2>
+            <p id="booking-details-text">Jadwal Cek Rumah kamu telah diajukan.</p>
+            <div class="agent-info-small">
+                Agen kami, <strong>Asa Nebula Wardani</strong>, akan segera menghubungi via WhatsApp untuk mengonfirmasi kunjungan ini.
+            </div>
+            <button class="btn-close-booking" onclick="closeBookingModal()">Siap, Terima Kasih!</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="globalAlertModal">
+        <div class="modal-content-booking" style="max-width: 380px; padding: 40px 25px; text-align: center;">
+            <div id="globalAlertIcon" style="font-size: 55px; margin-bottom: 15px; line-height: 1;"></div>
+            <h2 id="globalAlertTitle" style="font-size: 20px; color: #3b3633; margin-bottom: 10px; font-weight: 700;"></h2>
+            <p id="globalAlertText" style="font-size: 13.5px; color: #555; margin-bottom: 25px; line-height: 1.5;"></p>
+            <button class="btn-close-booking" onclick="closeGlobalAlert()">Mengerti</button>
+        </div>
+    </div>
+
+    <div class="gallery-modal-overlay" id="galleryModal">
+        <div class="gallery-header">
+            <div class="gallery-tabs">
+                <button class="gallery-tab active" id="tab-photo" onclick="switchGalleryView('photo')">Galeri Foto</button>
+                <button class="gallery-tab" id="tab-360" onclick="switchGalleryView('360')">360° Virtual Tour</button>
+            </div>
+            <button class="btn-close-gallery" onclick="closeGalleryUI()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="gallery-body">
+            <div class="gallery-img-container" id="gallery-img-container">
+                <button class="nav-arrow nav-left" onclick="changeGalleryImg(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <img id="main-gallery-img" src="" alt="Property Fullscreen">
+                <button class="nav-arrow nav-right" onclick="changeGalleryImg(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            
+            <div class="gallery-360-container" id="gallery-360-container">
+                <iframe src="https://www.youtube.com/embed/2OzlksZBTiA?autoplay=1&mute=1&loop=1" title="360 Virtual Tour Mockup" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="gallery-footer" id="gallery-footer"></div>
+    </div>
+
+    <script>
+        const propertyPrice = 11000000000;
+        const iplCost = 1000000; 
+        const utilCost = 1500000; 
+
+        const dpSlider = document.getElementById('dp-slider');
+        const dpPercentLabel = document.getElementById('dp-percent-label');
+        const dpValueLabel = document.getElementById('dp-value-label');
+        const kprMonthlyLabel = document.getElementById('kpr-monthly-label');
+        const tlcKprVal = document.getElementById('tlc-kpr-val');
+        const tlcTotalVal = document.getElementById('tlc-total-val');
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        dpSlider.addEventListener('input', function() {
+            const dpPercent = parseFloat(this.value);
+            const dpAmount = propertyPrice * (dpPercent / 100);
+            const loanAmount = propertyPrice - dpAmount;
+            const monthlyKPR = loanAmount * 0.0021590909; 
+
+            dpPercentLabel.textContent = dpPercent + '%';
+            dpValueLabel.textContent = formatRupiah(dpAmount).replace('Rp', '').trim();
+            kprMonthlyLabel.innerHTML = formatRupiah(monthlyKPR) + ' <span style="font-size:10px; color:#777; font-weight:400;">Per month</span>';
+            
+            tlcKprVal.textContent = formatRupiah(monthlyKPR);
+            const totalCost = monthlyKPR + iplCost + utilCost;
+            tlcTotalVal.innerHTML = formatRupiah(totalCost) + ' <span style="font-size: 12px; font-weight: normal; color:#777;">/ bln</span>';
+        });
+
+        dpSlider.dispatchEvent(new Event('input'));
+
+        /* =========================================
+           ENGINE CUSTOM ALERT POPUP LOGIC
+           ========================================= */
+        function showGlobalAlert(title, text, type = 'warning') {
+            const modal = document.getElementById('globalAlertModal');
+            const iconEl = document.getElementById('globalAlertIcon');
+            const titleEl = document.getElementById('globalAlertTitle');
+            const textEl = document.getElementById('globalAlertText');
+            const btnEl = modal.querySelector('.btn-close-booking');
+
+            titleEl.innerText = title;
+            textEl.innerText = text;
+
+            if (type === 'success') {
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #7fa68d;"></i>';
+                btnEl.style.background = '#7fa68d';
+            } else if (type === 'warning') {
+                iconEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color: #c97a7e;"></i>';
+                btnEl.style.background = '#4a3f3a';
+            } else if (type === 'info') {
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #7fa68d;"></i>';
+                btnEl.style.background = '#7fa68d';
+            }
+
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+        }
+
+        function closeGlobalAlert() {
+            const modal = document.getElementById('globalAlertModal');
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        function toggleBookmark() {
+            const btn = document.getElementById('btn-bookmark');
+            btn.classList.toggle('saved');
+            if(btn.classList.contains('saved')) {
+                btn.innerHTML = '<i class="fa-solid fa-bookmark"></i>';
+                showGlobalAlert('Berhasil Disimpan', 'Properti ini telah ditambahkan ke daftar simpanan di profil Anda!', 'success');
+            } else {
+                btn.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
+            }
+        }
+
+        function openPartnerSync() {
+            showGlobalAlert(
+                'Partner Synchronization', 
+                'Membuka gerbang tautan kolaborasi. Anda akan dialihkan menuju konfigurasi akun pasangan untuk menghitung Compromise Score bersama!', 
+                'info'
+            );
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function expandRooms(btnElement) {
+            const extraRooms = `
+                <div class="room-row"><span>Dapur Bersih</span><span>1</span></div>
+                <div class="room-row"><span>Dapur Kotor</span><span>1</span></div>
+                <div class="room-row"><span>Kamar Pembantu</span><span>2</span></div>
+                <div class="room-row"><span>Gudang</span><span>1</span></div>
+            `;
+            btnElement.insertAdjacentHTML('beforebegin', extraRooms);
+            btnElement.style.display = 'none';
+        }
+
+        function expandText(btnElement) {
+            const desc = document.getElementById('desc-text');
+            desc.innerHTML += '<br><br><strong>Kondisi:</strong> Sangat Terawat. Bebas banjir, keamanan 24 jam dengan sistem portal, dekat dengan pusat perbelanjaan, rumah sakit, dan sekolah internasional.';
+            btnElement.style.display = 'none'; 
+        }
+
+        function contactAgent(type) {
+            if (type === 'wa') {
+                window.open('https://wa.me/6233534?text=Halo%20Asa,%20saya%20tertarik%20dengan%20Rumah%20di%20Kemang%20Residence%20(Rp11M)%20di%20aplikasi%20rumahIn.', '_blank');
+            } else if (type === 'phone') {
+                window.location.href = 'tel:+6281234567';
+            }
+        }
+
+        function selectDate(element) {
+            document.querySelectorAll('.date-chip').forEach(chip => { chip.classList.remove('active'); });
+            element.classList.add('active');
+        }
+
+        function bookViewing() {
+            const activeDateChip = document.querySelector('.date-chip.active');
+            if (!activeDateChip) {
+                showGlobalAlert('Tanggal Belum Dipilih', 'Silakan tentukan tanggal rencana kunjungan cek rumah Anda pada kalender terlebih dahulu!', 'warning');
+                return;
+            }
+            const day = activeDateChip.querySelector('.day').innerText;
+            const date = activeDateChip.querySelector('.date').innerText;
+            const time = document.getElementById('viewing-time').value;
+
+            if (time === "") {
+                showGlobalAlert('Jam Belum Dipilih', 'Jangan lupa pilih jam kedatangan Anda sebelum mengirimkan jadwal kunjungan!', 'warning');
+                return;
+            }
+
+            // KODE BARU: Ekstrak komponen data detail dari halaman klik.html
+            const title = document.querySelector('.prop-title').innerText;
+            const price = document.querySelector('.price-text').innerText;
+            
+            // Simpan data ke array objek baru
+            const newBooking = {
+                id: 'bk_' + Date.now(),
+                title: title,
+                price: price,
+                img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
+                date: `${day}, ${date} Juni 2026`,
+                time: time + ' WIB'
+            };
+
+            // Masukkan ke dalam localStorage database "rumahin_bookings"
+            let bookings = JSON.parse(localStorage.getItem('rumahin_bookings')) || [];
+            bookings.unshift(newBooking); // Taruh di baris paling depan riwayat
+            localStorage.setItem('rumahin_bookings', JSON.stringify(bookings));
+
+            const detailsText = document.getElementById('booking-details-text');
+            detailsText.innerHTML = `Jadwal Cek Rumah kamu untuk <strong>${day}, ${date}</strong> jam <strong>${time} WIB</strong> telah berhasil diajukan.`;
+            
+            const modal = document.getElementById('bookingSuccessModal');
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('bookingSuccessModal');
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        /* =========================================
+           4. FULLSCREEN GALLERY & 360 LOGIC
+           ========================================= */
+        const galleryImages = [
+            'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80',
+            'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80',
+            'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200&q=80',
+            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80',
+            'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=80'
+        ];
+        let currGalleryIndex = 0;
+
+        function openGalleryUI() {
+            const modal = document.getElementById('galleryModal');
+            modal.style.display = 'flex';
+            switchGalleryView('photo');
+            updateGalleryUI();
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+        }
+
+        function closeGalleryUI() {
+            const modal = document.getElementById('galleryModal');
+            modal.classList.remove('show');
+            const iframe = document.querySelector('.gallery-360-container iframe');
+            const iframeSrc = iframe.src;
+            iframe.src = iframeSrc; 
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        function switchGalleryView(type) {
+            if(type === '360') {
+                document.getElementById('gallery-img-container').style.display = 'none';
+                document.getElementById('gallery-360-container').style.display = 'block';
+                document.getElementById('tab-photo').classList.remove('active');
+                document.getElementById('tab-360').classList.add('active');
+                document.getElementById('gallery-footer').style.display = 'none';
+            } else {
+                document.getElementById('gallery-img-container').style.display = 'flex';
+                document.getElementById('gallery-360-container').style.display = 'none';
+                document.getElementById('tab-photo').classList.add('active');
+                document.getElementById('tab-360').classList.remove('active');
+                document.getElementById('gallery-footer').style.display = 'flex';
+            }
+        }
+
+        function changeGalleryImg(direction) {
+            currGalleryIndex += direction;
+            if(currGalleryIndex < 0) currGalleryIndex = galleryImages.length - 1;
+            if(currGalleryIndex >= galleryImages.length) currGalleryIndex = 0;
+            updateGalleryUI();
+        }
+
+        function goToGalleryImg(index) {
+            currGalleryIndex = index;
+            updateGalleryUI();
+        }
+
+        function updateGalleryUI() {
+            const mainImg = document.getElementById('main-gallery-img');
+            mainImg.style.opacity = 0.5;
+            setTimeout(() => {
+                mainImg.src = galleryImages[currGalleryIndex];
+                mainImg.style.opacity = 1;
+            }, 150);
+            
+            let thumbsHtml = '';
+            galleryImages.forEach((img, idx) => {
+                thumbsHtml += `<img src="${img}" class="thumb ${idx === currGalleryIndex ? 'active' : ''}" onclick="goToGalleryImg(${idx})">`;
+            });
+            document.getElementById('gallery-footer').innerHTML = thumbsHtml;
+        }
+
+        // SWIPE LOGIC UNTUK MOBILE
+        let touchstartX = 0;
+        let touchendX = 0;
+        const imgContainer = document.getElementById('gallery-img-container');
+
+        imgContainer.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; });
+        imgContainer.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchendX < touchstartX - 40) { changeGalleryImg(1); }
+            if (touchendX > touchstartX + 40) { changeGalleryImg(-1); }
+        }
+    </script>
+</body>
+</html>
