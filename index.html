@@ -40,10 +40,6 @@
         .signup-left h1 { font-size: 28px; color: #333; margin-bottom: 5px; font-weight: 600; }
         .signup-left p.subtext { color: #777; font-size: 14px; margin-bottom: 30px; text-align: center; max-width: 300px; }
         
-        .social-login { display: flex; gap: 15px; margin-bottom: 25px; }
-        .social-btn { width: 70px; height: 50px; border: 1px solid #ddd; background: #fff; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; transition: 0.2s; }
-        .social-btn:hover { border-color: #aaa; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        
         .divider-container { display: flex; align-items: center; width: 100%; max-width: 300px; margin-bottom: 25px; }
         .divider-line { flex: 1; height: 1px; background: #ddd; }
         .divider-text { color: #aaa; font-size: 12px; padding: 0 15px; }
@@ -184,17 +180,6 @@
             <h1>Sign up account</h1>
             <p class="subtext">Enter your personal data to create your account.</p>
 
-            <div class="social-login">
-                <div class="social-btn" onclick="loginWithSocial('Google', 'signup')"><img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google"></div>
-                <div class="social-btn" onclick="loginWithSocial('Apple', 'signup')"><img src="https://img.icons8.com/ios-filled/24/000000/mac-os.png" alt="Apple"></div>
-            </div>
-
-            <div class="divider-container">
-                <div class="divider-line"></div>
-                <div class="divider-text">or</div>
-                <div class="divider-line"></div>
-            </div>
-
             <form class="form-container" id="signup-form" onsubmit="event.preventDefault(); openProfileSetup();">
                 <input type="tel" id="signup-phone" placeholder="Phone Number (e.g., 081234...)" required pattern="[0-9]{9,15}">
                 <input type="email" id="signup-email" placeholder="Email Address" required>
@@ -226,17 +211,6 @@
             
             <h1>Log in</h1>
             <p class="subtext">Enter your credentials to access your personalized dashboard.</p>
-
-            <div class="social-login">
-                <div class="social-btn" onclick="loginWithSocial('Google', 'login')"><img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google"></div>
-                <div class="social-btn" onclick="loginWithSocial('Apple', 'login')"><img src="https://img.icons8.com/ios-filled/24/000000/mac-os.png" alt="Apple"></div>
-            </div>
-
-            <div class="divider-container">
-                <div class="divider-line"></div>
-                <div class="divider-text">or</div>
-                <div class="divider-line"></div>
-            </div>
 
             <form class="form-container" id="login-form" onsubmit="event.preventDefault(); processLogin();">
                 <input type="email" id="login-email" placeholder="Email Address" required>
@@ -283,11 +257,11 @@
 
         <div id="step-2" class="step boxed-step">
             <div class="boxed-content">
-        <div style="text-align: left; margin-bottom: 15px;">
-            <span onclick="nextStep(1)" style="cursor: pointer; color: #777; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-arrow-left"></i> Kembali
-            </span>
-        </div>
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <span onclick="nextStep(1)" style="cursor: pointer; color: #777; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali
+                    </span>
+                </div>
                 <div class="logo-signup" style="text-align: left; margin-bottom: 30px;">rum<span>⌂</span>hin</div>
                 <h2 style="font-size: 28px; font-weight: 300;">What kind of life are you building?</h2>
                 <div class="lifestyle-grid">
@@ -400,10 +374,10 @@
                             </div>
                             <div class="tags-container" id="purpose-tags"></div>
                         </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px; width: 100%;">
-                                <button type="button" class="btn-demo" style="width: auto; padding: 12px 25px; margin: 0;" onclick="nextStep(3)">&larr; Back</button>
-                                <button class="btn-continue-dark" style="margin: 0;" onclick="submitOnboardingProfile()">Submit Profile &rarr;</button>
-                            </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px; width: 100%;">
+                            <button type="button" class="btn-demo" style="width: auto; padding: 12px 25px; margin: 0;" onclick="nextStep(3)">&larr; Back</button>
+                            <button class="btn-continue-dark" style="margin: 0;" onclick="submitOnboardingProfile()">Submit Profile &rarr;</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -472,26 +446,11 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="socialModal">
-        <div class="modal-content-profile" style="text-align: center; max-width: 360px; padding: 40px 30px; margin: 0 auto;">
-            <div id="socialIcon" style="font-size: 50px; margin-bottom: 20px;"></div>
-            <h2 id="socialTitle" style="font-size: 22px; margin-bottom: 10px; font-weight: 700; color: #333;">Menghubungkan...</h2>
-            <p id="socialText" style="font-size: 14px; color: #666; margin-bottom: 25px; line-height: 1.5;"></p>
-            
-            <div id="socialLoadingBar" style="width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 10px;">
-                <div id="socialProgress" style="width: 0%; height: 100%; background: #8ab69b; transition: width 1.5s ease-in-out;"></div>
-            </div>
-            
-            <button id="socialBtn" class="btn-signup-main" style="display: none; margin-top: 15px;" onclick="closeSocialModal()">Lanjutkan &rarr;</button>
-        </div>
-    </div>
-
     <script>
         let tempEmail = "";
         let tempPhone = "";
         let tempPassword = "";
         
-        // Dynamic Onboarding Selections State
         let onboardingIntent = 'live';
         let onboardingLifestyle = 'peaceful';
 
@@ -563,69 +522,6 @@
             startOnboarding();
         }
 
-        // SIMULASI SOCIAL LOGGING PROCESS SYSTEM
-        function loginWithSocial(provider, mode) {
-            const modal = document.getElementById('socialModal');
-            const iconEl = document.getElementById('socialIcon');
-            const titleEl = document.getElementById('socialTitle');
-            const textEl = document.getElementById('socialText');
-            const loadingBar = document.getElementById('socialLoadingBar');
-            const progress = document.getElementById('socialProgress');
-            const btnEl = document.getElementById('socialBtn');
-
-            loadingBar.style.display = 'block';
-            progress.style.width = '0%';
-            btnEl.style.display = 'none';
-
-            if (provider === 'Google') {
-                iconEl.innerHTML = '<img src="https://img.icons8.com/color/48/000000/google-logo.png" alt="Google">';
-                titleEl.innerText = 'Menghubungkan Google';
-                textEl.innerText = 'Mengamankan enkripsi data dengan akun Google Authentication...';
-            } else {
-                iconEl.innerHTML = '<img src="https://img.icons8.com/ios-filled/48/000000/mac-os.png" alt="Apple">';
-                titleEl.innerText = 'Menghubungkan Apple ID';
-                textEl.innerText = 'Memverifikasi kode token keamanan Apple iCloud secure login...';
-            }
-
-            modal.style.display = 'flex';
-            setTimeout(() => { modal.classList.add('show'); }, 10);
-            setTimeout(() => { progress.style.width = '100%'; }, 50);
-
-            setTimeout(() => {
-                loadingBar.style.display = 'none';
-                const mockId = 'usr_soc_' + Date.now();
-                const mockEmail = `user.${provider.toLowerCase()}@rumahin.app`;
-
-                const socialUser = {
-                    id: mockId, name: `Sobat ${provider}`, dob: "15 September 2000", gender: "Pria",
-                    email: mockEmail, phone: "628123456789", password: "social_account_authorized", role: 'user'
-                };
-
-                localStorage.setItem('rumahin_user', JSON.stringify(socialUser));
-                localStorage.setItem('is_logged_in', 'true'); 
-
-                if (mode === 'signup') {
-                    titleEl.innerText = 'Pendaftaran Berhasil!';
-                    textEl.innerText = `Akun terhubung otomatis dengan layanan ${provider} (${mockEmail}).`;
-                    btnEl.style.display = 'block';
-                    btnEl.onclick = function() {
-                        modal.classList.remove('show');
-                        setTimeout(() => { modal.style.display = 'none'; startOnboarding(); }, 300);
-                    };
-                } else {
-                    titleEl.innerText = 'Selamat Datang Kembali!';
-                    textEl.innerText = `Autentikasi terverifikasi. Mengalihkan Anda langsung menuju dashboard...`;
-                    setTimeout(() => { window.location.href = 'homepage.html'; }, 1500);
-                }
-            }, 2000);
-        }
-
-        function closeSocialModal() {
-            const modal = document.getElementById('socialModal');
-            modal.classList.remove('show');
-            setTimeout(() => { modal.style.display = 'none'; }, 300);
-        }
-
         function startOnboarding() {
             document.getElementById('app-signup').style.display = 'none';
             document.getElementById('app-login').style.display = 'none';
@@ -652,8 +548,6 @@
             nextStep(5);
         }
 
-        // ALGORITMA PENENTU KEPRIBADIAN (LIVING PERSONALITY ENGINE)
-        // ALGORITMA PENENTU KEPRIBADIAN (LIVING PERSONALITY ENGINE)
         function calculateLivingPersonality() {
             let icon = '🍃';
             let title = 'The Quiet Nest';
@@ -682,7 +576,6 @@
             document.getElementById('person-desc').innerText = desc;
             document.getElementById('person-priorities').innerHTML = priorities;
 
-            // KODE BARU: Simpan hasil kepribadian secara permanen ke localStorage
             localStorage.setItem('rumahin_personality', title);
         }
 
